@@ -1,3 +1,5 @@
 * text=auto
 *.wasm binary
 *.patch -text
+*.jar binary
+*.bat text eol=crlf

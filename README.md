@@ -20,6 +20,10 @@ python3 -m http.server 8000
 
 그다음 http://localhost:8000 을 엽니다. 처음 한 번 약 22MB의 엔진을 내려받습니다. 루트에 `index.html`이 있어 GitHub Pages 같은 정적 호스팅에도 그대로 올릴 수 있습니다.
 
+## 안드로이드 앱
+
+같은 화면을 휴대폰에 맞게 다듬은 앱이 `android/`에 있습니다. 엔진까지 담겨 있어 인터넷 없이 동작합니다. 빌드 방법은 [android/README.md](android/README.md)에 있습니다.
+
 ## 파일
 
 | 파일 | 내용 |
@@ -29,6 +33,7 @@ python3 -m http.server 8000
 | `worker.js` | 엔진을 별도 스레드에서 실행 |
 | `rapfi.js`, `rapfi.wasm` | 렌주 신경망을 담은 Rapfi 엔진 |
 | `engine/` | 엔진을 다시 빌드하는 방법과 변경 내용 |
+| `android/` | 안드로이드 앱 |
 | `tests/forbidden.js` | 금수 판정을 엔진과 비교하는 검사 (`node tests/forbidden.js`) |
 
 등급을 바꾸려면 `rules.js`의 `grade`를, AI 단계를 바꾸려면 같은 파일의 `LEVELS`와 `choose`를 고치면 됩니다.

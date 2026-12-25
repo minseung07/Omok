@@ -42,6 +42,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin:0 0 12px}dt{c
 .foot{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px;margin-top:18px}a{color:var(--blue)}
 dialog{width:min(560px,100vw);max-width:none;max-height:88vh;border:0;border-radius:12px;padding:20px;background:var(--bg);color:var(--ink);overflow-y:auto}dialog::backdrop{background:#000a}
 [hidden]{display:none!important}
+#tabs svg,html:not(.app) .applink{display:none}
 @media(max-width:760px){
 #app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
 #tabs{padding:0;gap:0}#tabs button{flex:1;min-height:44px}
@@ -51,11 +52,34 @@ dialog{width:min(560px,100vw);max-width:none;max-height:88vh;border:0;border-rad
 .tag{font-size:15px;padding:1px 10px}.row{gap:6px}
 dialog{margin:auto 0 0;border-radius:14px 14px 0 0}
 }
+/* Android app (android/): the page runs in a WebView that already keeps clear of the system bars */
+.app body{font-family:sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+.app textarea{user-select:text;-webkit-user-select:text}
+.app #board{touch-action:none}
+.app button{border-radius:12px;transition:transform .08s}.app button:active:not(:disabled){transform:scale(.97)}
+@media(max-width:760px){
+.app #app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+.app #wood{grid-row:1}.app #panel{grid-row:2;padding:12px 16px}.app #tabs{grid-row:3;border:0;border-top:1px solid var(--line)}
+.app #board{width:min(100vw,calc(100vh - 332px))}
+.app #tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:0;border-radius:0;font-size:13px;line-height:1.2}
+.app #tabs button[aria-selected=true]{color:var(--blue)}
+.app #tabs svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.app #tabs .hole{fill:var(--bg)}
+.app #setup,.app #game{min-height:100%}.app #start,.app #gplay,.app #gover{margin-top:auto}
+.app #start,.app #put,.app #toreview,.app #again,.app #go,.app #prev,.app #next{min-height:52px;font-size:17px}
+.app #put{flex:1 0 100%}
+.app #graph{height:44px;touch-action:none}
+.app #card{touch-action:pan-y}
+.app #more{flex-wrap:nowrap}.app #more button{flex:1 1 auto;min-height:44px;font-size:14px;border-color:var(--line)}
+.app #more button[aria-pressed=true]{border-color:var(--blue)}
+.app dialog{padding-top:28px;background:linear-gradient(var(--line),var(--line)) center 10px/40px 4px no-repeat,var(--bg);border-radius:20px 20px 0 0;width:100vw}
+}
+@media(max-width:760px) and (max-height:640px){.app #graph{height:32px}.app #setup p{display:none}.app #panel{padding-block:8px}}
 </style>
 </head>
 <body>
+<script>if (window.OmokApp) document.documentElement.classList.add('app');</script>
 <div id="app">
-<div id="tabs" role="tablist"><button role="tab" id="tplay" aria-controls="panel">대국</button><button role="tab" id="trev" aria-controls="panel">복기</button></div>
+<div id="tabs" role="tablist"><button role="tab" id="tplay" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18M8 3v18M16 3v18"/><circle cx="8" cy="16" r="4.2" fill="currentColor"/><circle cx="16" cy="8" r="4.2" class="hole"/></svg>대국</button><button role="tab" id="trev" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M4 15l5-5 4 4 7-9"/><circle cx="20" cy="5" r="2" fill="currentColor"/></svg>복기</button></div>
 <div id="wood"><svg id="board" viewBox="0 0 640 640" role="img" aria-label="오목판"></svg></div>
 <div id="panel" role="tabpanel">
 
@@ -94,6 +118,7 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}
 <dialog id="dkibo" aria-label="기보">
 <label for="kibo"><h2>기보</h2></label><textarea id="kibo" rows="4" spellcheck="false" placeholder="H8 I9 I7 …"></textarea><p id="kinfo" class="mut" role="status"></p>
 <div class="row fill" style="margin-top:10px"><button id="kload" class="pri">이 기보 복기하기</button><button id="ksample">예시</button><button id="kclear">빈 판</button></div>
+<div class="row fill applink" style="margin-top:8px"><button id="kpaste">붙여넣기</button><button id="kshare">공유</button></div>
 <div class="row" role="group" aria-label="분석 시간" style="margin-top:14px"><span class="mut">한 수당 분석</span><button data-ms="300">0.3초</button><button data-ms="1000">1초</button><button data-ms="3000">3초</button></div>
 <button class="close" style="width:100%;margin-top:14px">닫기</button>
 </dialog>
@@ -106,11 +131,13 @@ const SAMPLE = 'H8 I9 I7 G9 H9 H10 J8 I11 F8 I10 I12 G10 J10 G8 G7 H6 J11 E10 F1
 const LV = ['', '입문', '초급', '중급', '고급', '최강'], CO = ['', '흑', '백'];
 const K = { brill: ['탁월수', '!!', '#0b7a75'], only: ['유일수', '!', '#0b7a75'], best: ['최선', '★', '#1f5bff'], exc: ['우수', '', '#5e564b'], good: ['양호', '', '#5e564b'], inacc: ['부정확', '?!', '#8a6100'], mistake: ['실수', '?', '#b04a12'], blunder: ['블런더', '??', '#c22f1f'], miss: ['놓친 승리', '×', '#a8480b'], forced: ['강제수', '', '#5e564b'], lost: ['확정 패', '', '#5e564b'], forbid: ['금수', '×', '#c22f1f'], win: ['승리', '★', '#1f5bff'], open: ['초반', '', '#5e564b'] };
 const KEY = ['brill', 'only', 'mistake', 'blunder', 'miss', 'forbid'];
+const app = window.OmokApp || null;   // the Android app's bridge; null on the web
 const touch = matchMedia('(pointer:coarse)'), phone = matchMedia('(max-width:760px)');
 
 let tab = 'play', ms = 300, spot = true, pv = false;
 const P = { moves: [], me: 1, level: 2, on: false, resigned: false, pend: null, hint: null, busy: false, tok: 0, err: '' };
 let V = { moves: [], cur: 0, A: null, G: [], stat: null, busy: false, err: '' };   // the game under review
+let aim = null;   // the point under the finger while it is down, in the app
 let T = null;   // a line tried out by hand: { from, moves, at, auto, me, info, tok, busy }
 
 /* engine: one search at a time, in order */
@@ -178,6 +205,7 @@ function draw() {
     if (P.pend) s += `<g opacity=".6">${stone(P.pend, P.me - 1, '')}</g><circle cx="${X(P.pend)}" cy="${Y(P.pend)}" r="26" fill="none" stroke="#1f5bff" stroke-width="4"/>`;
   } else if (T) { const b = T.info[T.at]?.pv?.[0]?.line?.[0]; if (T.spot && b && !T.busy && !R.result(m)) s += blue(b); }
   else if (!show && spot && g?.best && !R.same(g.best, V.moves[V.cur - 1]) && !['win', 'lost', 'open'].includes(g.k)) s += blue(g.best);
+  if (aim) s += `<path d="M${X(aim)} 40V600M40 ${Y(aim)}H600" stroke="#1f5bff" stroke-width="3"/><g opacity=".75">${stone(aim, m.length, '')}</g><circle cx="${X(aim)}" cy="${Y(aim)}" r="30" fill="none" stroke="#1f5bff" stroke-width="5"/>`;
   $('board').innerHTML = s + '</g>';
   $('board').setAttribute('aria-label', `오목판, ${m.length}수까지`);
 }
@@ -186,7 +214,7 @@ function draw() {
 const text = (id, t) => { $(id).textContent = t; }, vis = (id, on) => { $(id).hidden = !on; }, press = (id, on) => $(id).setAttribute('aria-pressed', !!on);
 const over = () => P.resigned ? { win: 3 - P.me, why: 'resign' } : R.result(P.moves) || (P.moves.length === 225 ? { win: 0, why: 'full' } : null);
 function status() {
-  const wake = loading != null ? `엔진 내려받는 중 ${Math.round(loading * 100)}%` : '';
+  const wake = loading != null ? `엔진 ${app ? '여는' : '내려받는'} 중 ${Math.round(loading * 100)}%` : '';
   if (tab === 'play') {
     const r = over(), mine = P.moves.length % 2 + 1 === P.me;
     text('gtitle', P.err ? P.err : r ? (r.win ? (r.win === P.me ? '이겼습니다' : '졌습니다') : '비겼습니다') : wake || (P.busy ? 'AI가 생각하는 중' : mine ? '내 차례입니다' : 'AI 차례입니다'));
@@ -244,6 +272,7 @@ function render() {
     all('#graph button,#keys button').forEach(b => b.classList.toggle('on', +b.dataset.n === (T ? T.from : V.cur)));
     vis('sum', V.stat?.done && !(T && !phone.matches));
   }
+  app?.awake(V.busy);
   save();
 }
 const place = () => (phone.matches ? $('sumslot') : $('sumhome')).append($('sum'));
@@ -260,7 +289,7 @@ async function aiMove() {
     await new Promise(k => setTimeout(k, Math.max(0, 450 - (performance.now() - t))));
     if (tok !== P.tok) return;
     if (!p) throw new Error('엔진이 둘 자리를 찾지 못했습니다');
-    P.moves.push(p); P.busy = false; render();
+    P.moves.push(p); P.busy = false; app?.buzz(true); render();
   } catch (e) { if (tok === P.tok) { P.busy = false; P.err = 'AI가 두지 못했습니다. 무르기를 눌러 다시 두세요.'; console.warn(e); render(); } }
 }
 function mine(p) {
@@ -276,7 +305,12 @@ all('[data-lv]').forEach(b => b.onclick = () => { P.level = +b.dataset.lv; rende
 $('start').onclick = start; $('again').onclick = () => { P.tok++; P.on = false; P.moves = []; P.resigned = false; render(); };
 $('put').onclick = () => P.pend && mine(P.pend);
 $('back').onclick = () => { P.tok++; const n = P.moves.length; P.moves.length = n - (n % 2 + 1 === P.me ? 2 : 1); P.pend = P.hint = null; P.err = ''; render(); };
-$('resign').onclick = () => { P.tok++; P.busy = false; P.resigned = true; P.pend = P.hint = null; render(); };
+let sureTill = 0;
+$('resign').onclick = () => {
+  // a thumb can slip on a phone, so the app asks for a second tap
+  if (app && Date.now() > sureTill) { sureTill = Date.now() + 3000; text('resign', '정말 기권?'); setTimeout(() => text('resign', '기권'), 3000); return; }
+  sureTill = 0; text('resign', '기권'); P.tok++; P.busy = false; P.resigned = true; P.pend = P.hint = null; render();
+};
 $('hint').onclick = async () => { const tok = ++P.tok; P.busy = true; render(); try { const r = await ask(P.moves, { ms: 500, n: 1 }); if (tok !== P.tok) return; P.hint = r.pv[0]?.line[0] || r.move; } catch { if (tok === P.tok) P.err = '힌트를 가져오지 못했습니다.'; } if (tok === P.tok) { P.busy = false; render(); } };
 $('toreview').onclick = () => { openReview(P.moves.slice()); tab = 'review'; analyse(); };
 
@@ -294,7 +328,7 @@ function finish() {
   const top = G.map((g, i) => [g, i]).filter(([g]) => KEY.includes(g.k)).sort((a, b) => w(b[0].k) - w(a[0].k) || b[0].loss - a[0].loss).slice(0, 6).sort((a, b) => a[1] - b[1]);
   $('keys').innerHTML = top.map(([g, i]) => `<button data-n="${i + 1}"><span>${i + 1}수</span><span>${CO[i % 2 + 1]} ${nm(moves[i])}</span><span>${K[g.k][0]}</span></button>`).join('') || '<p class="mut">크게 갈린 수가 없습니다.</p>';
   const s = v => (v / 1000).toFixed(1) + '초';
-  stat.rows = [['분석한 장면', `${stat.count}개, 한 수당 ${ms / 1000}초 설정`], ['분석에 걸린 시간', s(stat.took)], ['탐색 속도', `초당 ${Math.round(stat.nodes / stat.busy * 1000).toLocaleString()}개`], ['평균 탐색 깊이', (stat.depth / stat.count).toFixed(1) + '수'], ['엔진 내려받기', s(load.net)], ['엔진 준비', s(load.boot)]];
+  stat.rows = [['분석한 장면', `${stat.count}개, 한 수당 ${ms / 1000}초 설정`], ['분석에 걸린 시간', s(stat.took)], ['탐색 속도', `초당 ${Math.round(stat.nodes / stat.busy * 1000).toLocaleString()}개`], ['평균 탐색 깊이', (stat.depth / stat.count).toFixed(1) + '수'], [app ? '엔진 읽기' : '엔진 내려받기', s(load.net)], ['엔진 준비', s(load.boot)]];
   $('stats').innerHTML = stat.rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   stat.done = true; go(top.length ? top[0][1] + 1 : moves.length);
 }
@@ -357,7 +391,7 @@ $('go').onclick = analyse; $('stop').onclick = () => { const m = V.moves; openRe
 $('undo').onclick = () => { openReview(V.moves.slice(0, -1)); render(); };
 for (const id of ['graph', 'keys']) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b && !V.busy) { $('dsum').open && $('dsum').close(); go(+b.dataset.n); } });
 $('sumopen').onclick = () => $('dsum').showModal();
-$('copy').onclick = async () => { const t = V.stat.rows.map(r => r.join(': ')).join('\n') + `\n논리 코어: ${navigator.hardwareConcurrency}\n브라우저: ${navigator.userAgent}`; try { await navigator.clipboard.writeText(t); text('copied', '복사했습니다.'); } catch { text('copied', '복사하지 못했습니다. 화면을 캡처해 주세요.'); } };
+$('copy').onclick = async () => { const t = V.stat.rows.map(r => r.join(': ')).join('\n') + `\n논리 코어: ${navigator.hardwareConcurrency}\n브라우저: ${navigator.userAgent}`; try { app ? app.copy(t) : await navigator.clipboard.writeText(t); text('copied', '복사했습니다.'); } catch { text('copied', '복사하지 못했습니다. 화면을 캡처해 주세요.'); } };
 
 /* game record */
 const kinfo = () => { const { moves: m, err } = R.parse($('kibo').value), r = R.result(m); $('kinfo').className = err ? 'err' : 'mut'; text('kinfo', err || (m.length ? `${m.length}수를 읽었습니다.${r ? ` ${CO[r.win]}이 이긴 판입니다.` : ''}` : '좌표를 순서대로 적어 주세요.')); $('kload').disabled = !!err || m.length < 5; };
@@ -370,18 +404,24 @@ all('[data-ms]').forEach(b => b.onclick = () => { ms = +b.dataset.ms; render(); 
 all('.close').forEach(b => b.onclick = () => b.closest('dialog').close());
 
 /* input on the board */
-$('board').addEventListener('click', e => {
-  const b = $('board').getBoundingClientRect(), k = 640 / b.width, p = [Math.round(((e.clientX - b.left) * k - 40) / 40), Math.round((600 - (e.clientY - b.top) * k) / 40)];
-  if (p.some(v => v < 0 || v > 14)) return;
-  const m = line();
-  if (R.result(m) || m.some(q => R.same(p, q))) return;
-  if (tab === 'play') {
-    if (!P.on || P.busy || over() || P.moves.length % 2 + 1 !== P.me) return;
-    if (!touch.matches || R.same(P.pend, p)) mine(p); else { P.pend = p; render(); }
-  } else if (V.busy || T?.busy) return;
+const point = e => { const b = $('board').getBoundingClientRect(), k = 640 / b.width, p = [Math.round(((e.clientX - b.left) * k - 40) / 40), Math.round((600 - (e.clientY - b.top) * k) / 40)]; return p.some(v => v < 0 || v > 14) ? null : p; };
+const canPlay = p => { const m = line(); return !R.result(m) && !m.some(q => R.same(p, q)) && (tab === 'play' ? P.on && !P.busy && !over() && P.moves.length % 2 + 1 === P.me : !V.busy && !T?.busy); };
+function tap(p) {
+  if (!p || !canPlay(p)) return;
+  if (tab === 'play') { if (!touch.matches || R.same(P.pend, p)) mine(p); else { P.pend = p; render(); } }
   else if (!V.A) { openReview([...V.moves, p]); render(); }
   else tryMove(p);
-});
+}
+if (!app) $('board').addEventListener('click', e => tap(point(e)));
+else {
+  // cells are smaller than a fingertip: slide to aim with a crosshair, lift to choose, slide off the board to cancel
+  const set = p => { if (p && !canPlay(p)) p = null; if (aim === p || R.same(aim, p)) return; aim = p; if (p) app.buzz(false); draw(); };
+  const held = e => e.isPrimary && $('board').hasPointerCapture(e.pointerId);
+  $('board').addEventListener('pointerdown', e => { if (e.isPrimary) { $('board').setPointerCapture(e.pointerId); set(point(e)); } });
+  $('board').addEventListener('pointermove', e => { if (held(e)) set(point(e)); });
+  $('board').addEventListener('pointerup', e => { const p = aim; if (!e.isPrimary || !p) return; aim = null; if (tab !== 'play' || R.same(P.pend, p)) app.buzz(true); draw(); tap(p); });
+  $('board').addEventListener('pointercancel', () => { aim = null; draw(); });
+}
 $('tplay').onclick = () => { tab = 'play'; render(); }; $('trev').onclick = () => { tab = 'review'; render(); };
 
 /* keep the game across reloads, on this device only */
@@ -394,6 +434,32 @@ function begin(d) {
   if (d?.v === 1) { tab = d.tab; ms = d.ms; Object.assign(P, { moves: un(d.p.m), me: d.p.me, level: d.p.level, on: d.p.on, resigned: d.p.resigned }); openReview(un(d.k)); } else openReview(R.parse(SAMPLE).moves);
   booted = true; place(); render();
   if (P.on && !over() && P.moves.length % 2 + 1 !== P.me) aiMove();
+  const shared = app?.takeShared(); if (shared) window.omokOpen(shared);
+}
+
+/* Android app: gestures, back button, sharing */
+if (app) {
+  // stepping goes under the thumb, everything else one row above it
+  $('more').append($('pv'), $('win'), $('auto'), $('exit')); $('review').insertBefore($('more'), $('prev').parentNode);
+  $('dkibo').setAttribute('autofocus', '');   // keeps the keyboard down until the text box is tapped
+  let from = null;
+  $('card').addEventListener('touchstart', e => { from = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  $('card').addEventListener('touchend', e => { const d = from == null ? 0 : e.changedTouches[0].clientX - from; if (Math.abs(d) > 48) $(d < 0 ? 'next' : 'prev').click(); from = null; });
+  const scrub = e => { if (V.busy || !V.G.length) return; const b = $('graph').getBoundingClientRect(), n = Math.max(1, Math.min(V.moves.length, Math.ceil((e.clientX - b.left) / b.width * V.moves.length))); if (T || n !== V.cur) { app.buzz(false); go(n); } };
+  $('graph').addEventListener('pointerdown', e => { $('graph').setPointerCapture(e.pointerId); scrub(e); });
+  $('graph').addEventListener('pointermove', e => { if ($('graph').hasPointerCapture(e.pointerId)) scrub(e); });
+  all('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d && e.clientY < d.getBoundingClientRect().top) d.close(); }));
+  const fill = t => { $('kibo').value = t; kinfo(); };
+  $('kpaste').onclick = () => fill(app.paste());
+  $('kshare').onclick = () => { const m = R.parse($('kibo').value).moves; if (m.length) app.share(m.map(nm).join(' ')); };
+  // called by the app: true when the back button was used up here
+  window.omokBack = () => {
+    const d = document.querySelector('dialog[open]');
+    if (d) d.close(); else if (tab === 'review' && T) { T.tok = -1; T = null; render(); } else if (tab === 'review') { tab = 'play'; render(); } else return false;
+    return true;
+  };
+  // a game record shared from another app
+  window.omokOpen = t => { all('dialog[open]').forEach(d => d.close()); tab = 'review'; render(); fill(t); $('dkibo').showModal(); };
 }
 window.claude?.hot?.snapshot?.(state);
 if (window.claude?.hot?.ready) window.claude.hot.ready(d => begin(d?.v ? d : null)); else begin(window.claude?.hot?.data);
