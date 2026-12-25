@@ -1,0 +1,22 @@
+diff --git a/Rapfi/CMakeLists.txt b/Rapfi/CMakeLists.txt
+index 0e22028..3fba38a 100644
+--- a/Rapfi/CMakeLists.txt
++++ b/Rapfi/CMakeLists.txt
+@@ -411,7 +411,7 @@ if(EMSCRIPTEN)
+         "-s EXIT_RUNTIME=1 "
+         "-s ALLOW_MEMORY_GROWTH=1 "
+         "-s IMPORTED_MEMORY=1 "
+-        "-s STACK_SIZE=2MB "
++        "-s STACK_SIZE=2MB -s INITIAL_MEMORY=64MB "
+     )
+ 
+     if(EMSCRIPTEN_VERSION VERSION_GREATER_EQUAL "6.0.2")
+@@ -424,7 +424,7 @@ if(EMSCRIPTEN)
+     string(REGEX REPLACE "\n" ";" PRELOADS "${PRELOADS}")
+     foreach(PRELOAD ${PRELOADS})
+         message(STATUS "Preloading: ${NETWORKS_DIR}/${PRELOAD}")
+-		string(CONCAT EMCC_FLAGS ${EMCC_FLAGS} "--preload-file \"${NETWORKS_DIR}/${PRELOAD}\" ")
++		string(CONCAT EMCC_FLAGS ${EMCC_FLAGS} "--embed-file \"${NETWORKS_DIR}/${PRELOAD}\" ")
+     endforeach()
+ 
+     set(WASM_OUTPUT_NAME "rapfi")

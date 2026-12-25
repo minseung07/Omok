@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오목 복기 시제품</title>
+<meta name="claude:search" content="렌주 룰로 AI와 오목을 두고 바로 복기하는 시제품. 대국과 복기 두 탭이 있고, Rapfi 엔진이 브라우저 안에서 수마다 승률과 등급, 블루스팟을 계산한다. 복기 중 아무 장면에서나 돌을 놓아 다른 수순을 시험할 수 있다. 나무색 오목판 화면. Gomoku and Renju game against AI with move review and analysis board.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1612);--ink:light-dark(#1b1610,#f4efe6);--mut:light-dark(#5e564b,#b5ab9c);--line:light-dark(#d9d2c5,#40382d);--soft:light-dark(#efeae0,#2b251d);--blue:light-dark(#1f5bff,#7da0ff);--wood:light-dark(#e9be6a,#c99b48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",sans-serif;word-break:keep-all;overflow:hidden}
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.05fr) minmax(0,1fr)}
+#wood{grid-row:1/3;background:var(--wood);display:flex;align-items:center;justify-content:center;padding:12px}
+#board{display:block;width:min(100%,calc(100vh - 24px));touch-action:manipulation;cursor:pointer}
+#tabs{display:flex;border-bottom:1px solid var(--line);padding:0 28px;gap:24px}
+#tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:0 6px;min-height:48px;font-size:17px;color:var(--mut)}
+#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+#panel{overflow-y:auto;padding:20px 28px}
+section{display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:26px;line-height:1.25}h2{margin:0 0 8px;font-size:18px}p{margin:0}
+button,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);font-weight:600;cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+textarea{width:100%;padding:12px;border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fill button{flex:1 1 0;padding:0 4px;white-space:nowrap}.fill #put,.fill #kload{flex:1.7 1 0}
+.mut{color:var(--mut);font-size:15px}.err{color:light-dark(#b3261e,#ff9a8f);font-weight:600}
+.tag{color:#fff;font-weight:700;padding:2px 12px;border-radius:6px}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--blue)}
+#graph{display:flex;height:88px;background:var(--soft);border-radius:4px;overflow:hidden;gap:1px}
+#graph button{flex:1 1 0;min-height:0;height:100%;padding:0;border:0;border-radius:0;background:none;position:relative}
+#graph i{position:absolute;inset:auto 0 0;background:var(--ink)}#graph .on i{background:var(--blue)}
+#graph b{position:absolute;top:3px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;box-shadow:0 0 0 1.5px var(--soft)}
+#text{min-height:4.5em}
+.acc{display:flex;gap:28px;margin-bottom:14px}.acc strong{display:block;font-size:30px;line-height:1.1}
+#keys button{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;display:flex;gap:14px;align-items:center;padding:4px 8px;text-align:left}
+#keys button.on{background:var(--soft)}#keys span:first-child{width:3em}#keys span:nth-child(2){width:4em;font-weight:400}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin:0 0 12px}dt{color:var(--mut)}dd{margin:0;font-weight:600}
+.foot{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px;margin-top:18px}a{color:var(--blue)}
+dialog{width:min(560px,100vw);max-width:none;max-height:88vh;border:0;border-radius:12px;padding:20px;background:var(--bg);color:var(--ink);overflow-y:auto}dialog::backdrop{background:#000a}
+[hidden]{display:none!important}
+@media(max-width:760px){
+#app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
+#tabs{padding:0;gap:0}#tabs button{flex:1;min-height:44px}
+#wood{grid-row:auto;padding:0}#board{width:min(100vw,calc(100vh - 326px))}@supports(height:100dvh){#board{width:min(100vw,calc(100dvh - 326px))}}
+#panel{padding:10px 14px}section{gap:8px}h1{font-size:21px}#graph{height:40px}#text{font-size:15px;line-height:1.4;min-height:0}
+#review{height:100%}#card{flex:1 1 auto;min-height:0;overflow-y:auto}#review>:not(#card){flex:none}
+.tag{font-size:15px;padding:1px 10px}.row{gap:6px}
+dialog{margin:auto 0 0;border-radius:14px 14px 0 0}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="tabs" role="tablist"><button role="tab" id="tplay" aria-controls="panel">대국</button><button role="tab" id="trev" aria-controls="panel">복기</button></div>
+<div id="wood"><svg id="board" viewBox="0 0 640 640" role="img" aria-label="오목판"></svg></div>
+<div id="panel" role="tabpanel">
+
+<section id="setup">
+<div><h1>AI와 한 판</h1><p class="mut">렌주 룰이라 흑은 3-3, 4-4, 장목을 둘 수 없습니다.</p></div>
+<div class="row fill" role="group" aria-label="내 돌"><button data-me="1">흑으로 먼저</button><button data-me="2">백으로 나중에</button></div>
+<div class="row fill" role="group" aria-label="AI 단계" id="levels"></div>
+<button id="start" class="pri">대국 시작</button>
+</section>
+
+<section id="game" hidden>
+<div><h1 id="gtitle" role="status"></h1><p class="mut" id="gsub"></p></div>
+<div class="row fill" id="gplay"><button id="put" class="pri" hidden>여기에 두기</button><button id="back">무르기</button><button id="hint">힌트</button><button id="resign">기권</button></div>
+<div class="row fill" id="gover"><button id="toreview" class="pri">이 판 복기하기</button><button id="again">새 대국</button></div>
+</section>
+
+<section id="review" hidden>
+<div id="empty"><h1 id="etitle"></h1><p class="mut" id="esub"></p><div class="row fill" style="margin-top:10px"><button id="go" class="pri">복기하기</button><button id="undo">한 수 지우기</button><button class="kopen">기보</button></div></div>
+<div id="prog" hidden><div class="row" style="justify-content:space-between"><span id="ptext" role="status"></span><button id="stop" style="min-height:32px">멈추기</button></div><div class="bar" style="margin-top:4px"><i id="pbar"></i></div></div>
+<div id="gbox"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;white-space:nowrap"><strong id="wr"></strong><span class="mut" id="wrn">막대가 높을수록 흑이 유리</span></div><div id="graph" style="margin-top:4px"></div></div>
+<div id="card"><div class="row"><span class="tag" id="tag"></span><strong id="who" style="font-size:18px"></strong></div><p id="text" style="margin-top:6px"></p></div>
+<div class="row fill"><button id="prev">이전</button><button id="next" class="pri">다음</button><button id="pv" aria-pressed="false">추천 수순</button><button id="win">이겨 보기</button><button id="auto" aria-pressed="false">AI 응수</button><button id="exit">실전으로</button></div>
+<div class="row fill" id="more"><button id="spot" aria-pressed="true">블루스팟</button><button id="sumopen">요약</button><button class="kopen">기보</button></div>
+<div id="sumhome"></div>
+</section>
+</div>
+</div>
+
+<dialog id="dsum" aria-label="복기 요약"><div id="sumslot"></div><button class="close pri" style="width:100%;margin-top:14px">닫기</button></dialog>
+<div id="sum" hidden>
+<div class="acc" id="acc"></div>
+<h2>승부가 갈린 수</h2><div id="keys"></div>
+<h2 style="margin-top:18px">분석 속도</h2><dl id="stats"></dl><button id="copy">측정 결과 복사</button> <span id="copied" class="mut" role="status"></span>
+<p class="foot">등급 기준과 정확도 계산은 조정 중인 초안입니다. 분석은 이 기기에서만 진행됩니다.<br>엔진은 <a href="https://github.com/dhbloo/rapfi">Rapfi</a>(GPL v3), 신경망은 <a href="https://github.com/dhbloo/rapfi-networks">rapfi-networks</a>(CC0)입니다. 이 페이지의 코드도 GPL v3이고 <a href="https://github.com/minseung07/Omok">GitHub</a>에 공개되어 있습니다. 엔진은 소스 수정 없이 렌주 신경망만 담아 빌드했습니다.</p>
+</div>
+<dialog id="dkibo" aria-label="기보">
+<label for="kibo"><h2>기보</h2></label><textarea id="kibo" rows="4" spellcheck="false" placeholder="H8 I9 I7 …"></textarea><p id="kinfo" class="mut" role="status"></p>
+<div class="row fill" style="margin-top:10px"><button id="kload" class="pri">이 기보 복기하기</button><button id="ksample">예시</button><button id="kclear">빈 판</button></div>
+<div class="row" role="group" aria-label="분석 시간" style="margin-top:14px"><span class="mut">한 수당 분석</span><button data-ms="300">0.3초</button><button data-ms="1000">1초</button><button data-ms="3000">3초</button></div>
+<button class="close" style="width:100%;margin-top:14px">닫기</button>
+</dialog>
+
+<script src="rules.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), all = s => document.querySelectorAll(s), R = Rules, nm = R.name;
+const SAMPLE = 'H8 I9 I7 G9 H9 H10 J8 I11 F8 I10 I12 G10 J10 G8 G7 H6 J11 E10 F10 G11 G12 J9 H7 J7 F7 E7 F9 F11 F6';
+const LV = ['', '입문', '초급', '중급', '고급', '최강'], CO = ['', '흑', '백'];
+const K = { brill: ['탁월수', '!!', '#0b7a75'], only: ['유일수', '!', '#0b7a75'], best: ['최선', '★', '#1f5bff'], exc: ['우수', '', '#5e564b'], good: ['양호', '', '#5e564b'], inacc: ['부정확', '?!', '#8a6100'], mistake: ['실수', '?', '#b04a12'], blunder: ['블런더', '??', '#c22f1f'], miss: ['놓친 승리', '×', '#a8480b'], forced: ['강제수', '', '#5e564b'], lost: ['확정 패', '', '#5e564b'], forbid: ['금수', '×', '#c22f1f'], win: ['승리', '★', '#1f5bff'], open: ['초반', '', '#5e564b'] };
+const KEY = ['brill', 'only', 'mistake', 'blunder', 'miss', 'forbid'];
+const touch = matchMedia('(pointer:coarse)'), phone = matchMedia('(max-width:760px)');
+
+let tab = 'play', ms = 300, spot = true, pv = false;
+const P = { moves: [], me: 1, level: 2, on: false, resigned: false, pend: null, hint: null, busy: false, tok: 0, err: '' };
+let V = { moves: [], cur: 0, A: null, G: [], stat: null, busy: false, err: '' };   // the game under review
+let T = null;   // a line tried out by hand: { from, moves, at, auto, me, info, tok, busy }
+
+/* engine: one search at a time, in order */
+let binary = null; // the engine with its Renju networks embedded
+let worker, ready = null, load = null, wait = null, chain = Promise.resolve();
+const base = new URL('.', location.href).href;
+async function getEngine(say) {
+  const res = await fetch('rapfi.wasm');
+  if (!res.ok) throw new Error('엔진 파일 응답 ' + res.status);
+  const total = 22177367, reader = res.body.getReader(), buf = new Uint8Array(total);
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf.set(value, got); got += value.length;
+    say(got / total);
+  }
+  if (got !== total) throw new Error('엔진 파일을 끝까지 받지 못했습니다');
+  return buf.buffer;
+}
+let loading = null;
+async function boot() {
+  const t = performance.now();
+  binary ||= await getEngine(f => { loading = f; status(); });
+  loading = null; const net = performance.now() - t;
+  const src = await (await fetch('worker.js')).text();
+  worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+  return new Promise((ok, no) => {
+    const fail = m => { const e = new Error(m); worker.terminate(); ready = null; no(e); wait?.no(e); };
+    worker.onerror = e => fail(e.message || '분석을 시작하지 못했습니다');
+    worker.onmessage = ({ data: d }) => {
+      if (d.type === 'ready') { load = { net, boot: d.boot }; ok(); }
+      else if (d.type === 'fail') fail(d.msg);
+      else if (d.type === 'result' && wait?.id === d.id) wait.ok(d);
+    };
+    worker.postMessage({ type: 'init', base, data: binary });
+  });
+}
+const ensure = () => ready ||= boot().catch(e => { ready = null; loading = null; throw e; });
+const ask = (moves, o = {}) => chain = chain.catch(() => {}).then(async () => {
+  if (o.skip?.()) return null;
+  await ensure();
+  return new Promise((ok, no) => { const id = Math.random(); wait = { id, ok, no }; worker.postMessage({ type: 'search', id, moves, ms, ...o, skip: undefined }); }).then(r => R.settle(moves, r));
+});
+
+/* what the board shows */
+const line = () => tab === 'play' ? P.moves : T ? V.moves.slice(0, T.from).concat(T.moves.slice(0, T.at)) : V.moves.slice(0, V.cur);
+const C = i => 40 + i * 40, X = p => C(p[0]), Y = p => 600 - p[1] * 40;
+const grid = Array.from({ length: 15 }, (_, i) => `<path d="M${C(i)} 40V600M40 ${C(i)}H600" stroke="#6b4a16" stroke-width="${i % 14 ? 1 : 2}"/><text x="${C(i)}" y="634" text-anchor="middle">${'ABCDEFGHIJKLMNO'[i]}</text><text x="12" y="${645 - C(i)}" text-anchor="middle">${i + 1}</text>`).join('')
+  + [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]].map(p => `<circle cx="${X(p)}" cy="${Y(p)}" r="4" fill="#6b4a16"/>`).join('');
+const stone = (p, i, n, ring) => `<circle cx="${X(p)}" cy="${Y(p) + 2}" r="18" fill="#3c230055"/><circle cx="${X(p)}" cy="${Y(p)}" r="18" fill="${i % 2 ? '#fbfaf7' : '#1b1610'}"${ring ? ` stroke="${ring}" stroke-width="4"` : ''}/><text x="${X(p)}" y="${Y(p) + 5.5}" text-anchor="middle" style="fill:${i % 2 ? '#1b1610' : '#fff'};font-size:16px;font-weight:600">${n}</text>`;
+const cross = p => `<path d="M${X(p) - 8} ${Y(p) - 8}l16 16m0 -16l-16 16" stroke="#c22f1f" stroke-width="4" stroke-linecap="round"/>`;
+const blue = p => `<circle cx="${X(p)}" cy="${Y(p)}" r="16" fill="#1f5bff" stroke="#fff" stroke-width="3"/>`;
+function draw() {
+  let m = line(), s = '<g style="font:500 13px \'IBM Plex Sans KR\',sans-serif;fill:#4a3208">' + grid;
+  const g = tab === 'review' && !T ? V.G[V.cur - 1] : null, show = pv && g?.line?.length, main = show ? V.cur - 1 : T && tab === 'review' ? T.from : m.length;
+  if (show) m = V.moves.slice(0, V.cur - 1).concat(g.line);
+  m.forEach((p, i) => s += stone(p, i, i < main ? (tab === 'play' ? '' : i + 1) : i - main + 1, i >= main ? '#1f5bff' : i === m.length - 1 ? '#c22f1f' : ''));
+  if (m.length % 2 === 0 && m.length && !R.result(m) && !(tab === 'play' && (!P.on || P.me === 2))) {
+    const b = R.board(m);
+    for (let x = 0; x < 15; x++) for (let y = 0; y < 15; y++) if (!b[R.idx(x, y)] && R.forbidden(b, [x, y])) s += cross([x, y]);
+  }
+  if (tab === 'play') {
+    if (P.hint) s += blue(P.hint);
+    if (P.pend) s += `<g opacity=".6">${stone(P.pend, P.me - 1, '')}</g><circle cx="${X(P.pend)}" cy="${Y(P.pend)}" r="26" fill="none" stroke="#1f5bff" stroke-width="4"/>`;
+  } else if (T) { const b = T.info[T.at]?.pv?.[0]?.line?.[0]; if (T.spot && b && !T.busy && !R.result(m)) s += blue(b); }
+  else if (!show && spot && g?.best && !R.same(g.best, V.moves[V.cur - 1]) && !['win', 'lost', 'open'].includes(g.k)) s += blue(g.best);
+  $('board').innerHTML = s + '</g>';
+  $('board').setAttribute('aria-label', `오목판, ${m.length}수까지`);
+}
+
+/* rendering */
+const text = (id, t) => { $(id).textContent = t; }, vis = (id, on) => { $(id).hidden = !on; }, press = (id, on) => $(id).setAttribute('aria-pressed', !!on);
+const over = () => P.resigned ? { win: 3 - P.me, why: 'resign' } : R.result(P.moves) || (P.moves.length === 225 ? { win: 0, why: 'full' } : null);
+function status() {
+  const wake = loading != null ? `엔진 내려받는 중 ${Math.round(loading * 100)}%` : '';
+  if (tab === 'play') {
+    const r = over(), mine = P.moves.length % 2 + 1 === P.me;
+    text('gtitle', P.err ? P.err : r ? (r.win ? (r.win === P.me ? '이겼습니다' : '졌습니다') : '비겼습니다') : wake || (P.busy ? 'AI가 생각하는 중' : mine ? '내 차례입니다' : 'AI 차례입니다'));
+    const why = r && { five: `${P.moves.length}수 만에 ${CO[r.win]}이 다섯 개를 이었습니다.`, forbid: '흑이 금수 자리에 뒀습니다.', resign: '기권했습니다.' + (P.moves.length < 5 ? ' 복기는 5수부터 할 수 있습니다.' : ''), full: '판이 가득 찼습니다.' }[r.why];
+    text('gsub', why || `나는 ${CO[P.me]}, AI는 ${P.level}단계 ${LV[P.level]} · ${P.moves.length}수`);
+  } else if (V.busy && wake) text('ptext', wake);
+}
+function tryText() {
+  const m = line(), r = R.result(m), i = T.info[T.at], c = m.length % 2 + 1;
+  if (T.err) return ['오류', T.err, ''];
+  if (r) return [`${CO[r.win]} 승`, r.why === 'forbid' ? '흑이 금수 자리에 둬 백이 이겼습니다.' : T.me === r.win ? '성공했습니다. 다섯 개를 이었습니다.' : `${CO[r.win]}이 다섯 개를 이었습니다.`, r.win];
+  if (T.busy || !i) return ['직접 두기', '계산하는 중입니다.', ''];
+  const e = i.pv[0], k = R.mate(e?.ev), w = k ? (k > 0 ? c : 3 - c) : 0;
+  if (w === 2 && R.trapped(m)) return ['백 확정 승', '흑이 막아야 할 자리가 모두 금수라서 막을 수 없습니다.', 2];
+  if (T.me && w !== T.me) return ['놓침', '확정 승을 놓쳤습니다. 이전을 눌러 다른 자리를 찾아보세요.', w || (e ? (c === 1 ? e.wr : 1 - e.wr) : .5)];
+  if (T.me) return ['이겨 보기', `${CO[T.me]}으로 이길 수 있는 장면입니다. ${Math.abs(k)}수 안에 끝낼 수 있습니다.` + (T.spot ? '' : ' 막히면 블루스팟을 켜 보세요.'), w];
+  if (w) return ['직접 두기', `${CO[w]}이 ${Math.abs(k)}수 안에 이기는 장면입니다.`, w];
+  return ['직접 두기', `${CO[c]} 차례입니다. 아무 자리나 눌러 이어 둘 수 있습니다.`, e ? (c === 1 ? e.wr : 1 - e.wr) : .5];
+}
+const winFrom = () => {
+  if (!V.stat?.done || T) return null;
+  const at = i => R.mate(V.A[i]?.pv?.[0]?.ev) > 0;
+  if (V.G[V.cur - 1]?.k === 'miss') return V.cur - 1;
+  return at(V.cur) ? V.cur : V.cur && at(V.cur - 1) ? V.cur - 1 : null;
+};
+function render() {
+  draw(); status();
+  $('tplay').setAttribute('aria-selected', tab === 'play'); $('trev').setAttribute('aria-selected', tab === 'review');
+  vis('setup', tab === 'play' && !P.on); vis('game', tab === 'play' && P.on); vis('review', tab === 'review');
+  all('[data-me]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.me === P.me));
+  all('[data-lv]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lv === P.level));
+  all('[data-ms]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.ms === ms));
+  if (tab === 'play') {
+    const r = over(), mine = P.moves.length % 2 + 1 === P.me && !P.busy;
+    vis('gplay', !r); vis('gover', r); vis('put', touch.matches); $('put').disabled = !P.pend;
+    $('back').disabled = P.busy || P.moves.length < (P.me === 1 ? 2 : 3); $('hint').disabled = !mine; $('toreview').disabled = P.moves.length < 5;
+    if (P.err) { vis('gplay', true); }
+  } else {
+    const has = V.G.length > 0, g = V.G[V.cur - 1], n = V.moves.length;
+    vis('empty', !V.A); vis('prog', V.busy); vis('gbox', has || T); vis('card', !!g || T); vis('more', V.stat?.done && !T);
+    const r = R.result(V.moves);
+    text('etitle', V.err ? '분석하지 못했습니다' : n ? `${n}수 기보` : '빈 판');
+    text('esub', V.err || (n < 5 ? '판을 눌러 돌을 놓거나 기보를 불러오세요. 5수부터 복기할 수 있습니다.' : r ? `${CO[r.win]}이 이긴 판입니다.` : '이어서 두거나 바로 복기할 수 있습니다.'));
+    $('go').disabled = n < 5; $('undo').disabled = !n;
+    let w = g ? (g.sure || g.after) : '', sure = g && g.sure;
+    if (T) { const [a, b, c] = tryText(); text('tag', a); $('tag').style.background = '#1f5bff'; text('who', T.at ? `${CO[(T.from + T.at - 1) % 2 + 1]} ${nm(T.moves[T.at - 1])}` : `${T.from}수 다음`); text('text', b); w = c; sure = c === 1 || c === 2; }
+    else if (g) { const [t, m, c] = K[g.k]; text('tag', (m + ' ' + t).trim()); $('tag').style.background = c; text('who', `${CO[(V.cur - 1) % 2 + 1]} ${V.cur}수 ${nm(V.moves[V.cur - 1])}`); text('text', g.t); }
+    text('wrn', V.stat?.done && !T ? '판을 눌러 직접 두기' : '막대가 높을수록 흑이 유리');
+    text('wr', w === '' ? ' ' : sure ? `${CO[w]} 확정 승` : `흑 예상 승률 ${Math.round(w * 100)}%`);
+    $('prev').disabled = T ? false : V.cur <= 0; $('next').disabled = T ? T.at >= T.moves.length : V.cur >= n;
+    vis('pv', !T && V.A); $('pv').disabled = !g?.line?.length; press('pv', pv);
+    vis('win', winFrom() != null); vis('auto', T && !T.me); press('auto', T?.auto); vis('exit', T);
+    if (T) { vis('more', true); vis('sumopen', false); } else vis('sumopen', phone.matches);
+    press('spot', T ? T.spot : spot);
+    all('#graph button,#keys button').forEach(b => b.classList.toggle('on', +b.dataset.n === (T ? T.from : V.cur)));
+    vis('sum', V.stat?.done && !(T && !phone.matches));
+  }
+  save();
+}
+const place = () => (phone.matches ? $('sumslot') : $('sumhome')).append($('sum'));
+phone.addEventListener('change', () => { $('dsum').open && $('dsum').close(); place(); render(); });
+
+/* playing */
+async function aiMove() {
+  const tok = ++P.tok, L = R.LEVELS[P.level], t = performance.now();
+  P.busy = true; P.err = ''; render();
+  try {
+    const r = await ask(P.moves, { ...L, skip: () => tok !== P.tok });
+    if (!r || tok !== P.tok) return;
+    const p = R.choose(P.level, P.moves, r);
+    await new Promise(k => setTimeout(k, Math.max(0, 450 - (performance.now() - t))));
+    if (tok !== P.tok) return;
+    if (!p) throw new Error('엔진이 둘 자리를 찾지 못했습니다');
+    P.moves.push(p); P.busy = false; render();
+  } catch (e) { if (tok === P.tok) { P.busy = false; P.err = 'AI가 두지 못했습니다. 무르기를 눌러 다시 두세요.'; console.warn(e); render(); } }
+}
+function mine(p) {
+  const b = R.board(P.moves);
+  if (P.me === 1 && R.forbidden(b, p)) { P.pend = null; draw(); text('gsub', `${nm(p)}${/[2459]$/.test(nm(p)) ? '는' : '은'} 금수라서 둘 수 없습니다.`); return; }
+  P.moves.push(p); P.pend = P.hint = null; P.err = '';
+  over() ? render() : aiMove();
+}
+function start() { P.tok++; Object.assign(P, { moves: [], on: true, resigned: false, pend: null, hint: null, busy: false, err: '' }); P.me === 2 ? aiMove() : (render(), ensure().then(status, () => {})); }
+$('levels').innerHTML = LV.slice(1).map((n, i) => `<button data-lv="${i + 1}">${n}</button>`).join('');
+all('[data-me]').forEach(b => b.onclick = () => { P.me = +b.dataset.me; render(); });
+all('[data-lv]').forEach(b => b.onclick = () => { P.level = +b.dataset.lv; render(); });
+$('start').onclick = start; $('again').onclick = () => { P.tok++; P.on = false; P.moves = []; P.resigned = false; render(); };
+$('put').onclick = () => P.pend && mine(P.pend);
+$('back').onclick = () => { P.tok++; const n = P.moves.length; P.moves.length = n - (n % 2 + 1 === P.me ? 2 : 1); P.pend = P.hint = null; P.err = ''; render(); };
+$('resign').onclick = () => { P.tok++; P.busy = false; P.resigned = true; P.pend = P.hint = null; render(); };
+$('hint').onclick = async () => { const tok = ++P.tok; P.busy = true; render(); try { const r = await ask(P.moves, { ms: 500, n: 1 }); if (tok !== P.tok) return; P.hint = r.pv[0]?.line[0] || r.move; } catch { if (tok === P.tok) P.err = '힌트를 가져오지 못했습니다.'; } if (tok === P.tok) { P.busy = false; render(); } };
+$('toreview').onclick = () => { openReview(P.moves.slice()); tab = 'review'; analyse(); };
+
+/* review */
+let job = 0;
+function openReview(m) { job++; if (T) T.tok = -1; T = null; pv = false; V = { moves: m, cur: m.length, A: null, G: [], stat: null, busy: false, err: '' }; $('graph').innerHTML = ''; text('copied', ''); }
+function graph() {
+  $('graph').innerHTML = V.moves.map((_, i) => { const g = V.G[i], v = g ? (g.sure ? (g.sure === 1 ? 1 : 0) : g.after) : 0; return `<button data-n="${i + 1}" aria-label="${i + 1}수로 이동"><i style="height:${g ? Math.max(2, v * 100) : 0}%"></i>${g && KEY.includes(g.k) ? `<b style="background:${K[g.k][2]}"></b>` : ''}</button>`; }).join('');
+}
+const go = n => { V.cur = Math.max(0, Math.min(V.moves.length, n)); pv = false; T = null; render(); };
+function finish() {
+  const { G, moves, stat } = V, avg = c => { const a = G.filter((g, i) => i % 2 === c && g.acc != null); return a.length ? Math.round(a.reduce((s, g) => s + g.acc, 0) / a.length) + '%' : '없음'; };
+  $('acc').innerHTML = `<div><span class="mut">흑 정확도</span><strong>${avg(0)}</strong></div><div><span class="mut">백 정확도</span><strong>${avg(1)}</strong></div>`;
+  const w = k => (k === 'only' || k === 'mistake' ? 1 : 2);
+  const top = G.map((g, i) => [g, i]).filter(([g]) => KEY.includes(g.k)).sort((a, b) => w(b[0].k) - w(a[0].k) || b[0].loss - a[0].loss).slice(0, 6).sort((a, b) => a[1] - b[1]);
+  $('keys').innerHTML = top.map(([g, i]) => `<button data-n="${i + 1}"><span>${i + 1}수</span><span>${CO[i % 2 + 1]} ${nm(moves[i])}</span><span>${K[g.k][0]}</span></button>`).join('') || '<p class="mut">크게 갈린 수가 없습니다.</p>';
+  const s = v => (v / 1000).toFixed(1) + '초';
+  stat.rows = [['분석한 장면', `${stat.count}개, 한 수당 ${ms / 1000}초 설정`], ['분석에 걸린 시간', s(stat.took)], ['탐색 속도', `초당 ${Math.round(stat.nodes / stat.busy * 1000).toLocaleString()}개`], ['평균 탐색 깊이', (stat.depth / stat.count).toFixed(1) + '수'], ['엔진 내려받기', s(load.net)], ['엔진 준비', s(load.boot)]];
+  $('stats').innerHTML = stat.rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  stat.done = true; go(top.length ? top[0][1] + 1 : moves.length);
+}
+async function analyse() {
+  const me = ++job, { moves } = V, n = moves.length, res = R.result(moves), last = res ? n - 1 : n, my = V, old = () => me !== job;
+  Object.assign(V, { A: [], G: [], busy: true, err: '', stat: { count: 0, nodes: 0, busy: 0, depth: 0 } }); T = null; pv = false;
+  const say = (t, f) => { text('ptext', t); $('pbar').style.width = Math.round(f * 100) + '%'; };
+  say('엔진을 준비하는 중', 0); graph(); render();
+  try {
+    await ensure(); if (old()) return;
+    const t0 = performance.now(), { A, G, stat } = my;
+    const run = async (i, t) => { const r = await ask(moves.slice(0, i), { ms: t, fresh: i === 1 && !A[1], skip: old }); if (!r || old()) return false; if (r.err && !r.pv.length) throw new Error(r.err); A[i] = r; stat.count++; stat.nodes += r.nodes; stat.busy += r.took; stat.depth += r.depth; return true; };
+    const mark = i => { if (A[i] && (A[i + 1] || i === n - 1)) G[i] = R.grade(moves, i, A[i], A[i + 1], A[i - 2]); };
+    for (let i = 1; i <= last; i++) {
+      say(`${i} / ${last} 장면 분석 중`, i / last * .75);
+      if (!await run(i, ms)) return;
+      mark(i - 1); graph(); my.cur = i; render();
+    }
+    A[0] = { pv: [], forbid: [], move: [7, 7] }; if (res) mark(n - 1); mark(0);
+    // second pass: look longer at the moves that decided the game, on both sides of the move
+    const deep = new Set(); G.forEach((g, i) => { if (KEY.includes(g.k) || g.k === 'inacc') [i, i + 1].forEach(j => j && j <= last && deep.add(j)); });
+    let d = 0;
+    for (const j of deep) { say(`갈린 장면을 더 깊이 보는 중 ${++d} / ${deep.size}`, .75 + .25 * d / deep.size); if (!await run(j, ms * 3)) return; }
+    for (let i = 0; i < n; i++) mark(i);
+    stat.took = performance.now() - t0; my.busy = false; graph(); finish();
+  } catch (e) { if (old()) return; Object.assign(my, { A: null, G: [], busy: false, stat: null, err: e.message, cur: n }); graph(); render(); }
+}
+
+/* trying moves by hand during a review */
+async function look() {
+  const t = T, tok = ++t.tok, at = t.at, m = line(), dead = () => T !== t || tok !== t.tok;
+  if (R.result(m)) { t.busy = false; render(); return; }
+  t.err = '';
+  if (t.info[at]) { t.busy = false; render(); return; }
+  t.busy = true; render();
+  try { const r = await ask(m, { ms: Math.max(300, Math.min(ms, 1000)), n: 1, skip: dead }); if (!r || dead()) return; t.info[at] = r; t.busy = false; }
+  catch (e) { if (dead()) return; t.busy = false; t.err = '계산하지 못했습니다. ' + e.message; }
+  render();
+}
+async function tryMove(p) {
+  if (!T) T = { from: V.cur, moves: [], at: 0, auto: false, me: 0, info: {}, tok: 0, busy: false, spot: true };
+  const t = T; pv = false;
+  t.moves.length = t.at; Object.keys(t.info).forEach(k => +k > t.at && delete t.info[k]);
+  t.moves.push(p); t.at++;
+  await look();
+  // the engine answers for the other side, unless a win that was being practised has just been let go
+  const r = t.info[t.at], next = r?.pv[0]?.line[0] || r?.move;
+  if (T !== t || !t.auto || !next || t.at !== t.moves.length || !R.same(t.moves[t.at - 1], p) || R.result(line())) return;
+  if (t.me && !(R.mate(r.pv[0]?.ev) < 0)) return;
+  t.moves.push(next); t.at++; await look();
+}
+$('win').onclick = () => { const from = winFrom(); T = { from, moves: [], at: 0, auto: true, me: from % 2 + 1, info: { 0: V.A[from] }, tok: 0, busy: false, spot: false }; pv = false; render(); };
+$('auto').onclick = () => { T.auto = !T.auto; render(); };
+$('exit').onclick = () => { T = null; render(); };
+$('prev').onclick = () => { if (!T) return go(V.cur - 1); if (!T.at) { T = null; return render(); } T.at = Math.max(0, T.at - (T.auto && T.at > 1 && T.at % 2 === 0 ? 2 : 1)); look(); };
+$('next').onclick = () => { if (!T) return go(V.cur + 1); T.at = Math.min(T.moves.length, T.at + (T.auto && T.at + 1 < T.moves.length ? 2 : 1)); look(); };
+$('pv').onclick = () => { pv = !pv; render(); };
+$('spot').onclick = () => { if (T) T.spot = !T.spot; else spot = !spot; render(); };
+$('go').onclick = analyse; $('stop').onclick = () => { const m = V.moves; openReview(m); render(); };
+$('undo').onclick = () => { openReview(V.moves.slice(0, -1)); render(); };
+for (const id of ['graph', 'keys']) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b && !V.busy) { $('dsum').open && $('dsum').close(); go(+b.dataset.n); } });
+$('sumopen').onclick = () => $('dsum').showModal();
+$('copy').onclick = async () => { const t = V.stat.rows.map(r => r.join(': ')).join('\n') + `\n논리 코어: ${navigator.hardwareConcurrency}\n브라우저: ${navigator.userAgent}`; try { await navigator.clipboard.writeText(t); text('copied', '복사했습니다.'); } catch { text('copied', '복사하지 못했습니다. 화면을 캡처해 주세요.'); } };
+
+/* game record */
+const kinfo = () => { const { moves: m, err } = R.parse($('kibo').value), r = R.result(m); $('kinfo').className = err ? 'err' : 'mut'; text('kinfo', err || (m.length ? `${m.length}수를 읽었습니다.${r ? ` ${CO[r.win]}이 이긴 판입니다.` : ''}` : '좌표를 순서대로 적어 주세요.')); $('kload').disabled = !!err || m.length < 5; };
+all('.kopen').forEach(b => b.onclick = () => { $('kibo').value = V.moves.map(nm).join(' '); kinfo(); $('dkibo').showModal(); });
+$('kibo').addEventListener('input', kinfo);
+$('ksample').onclick = () => { $('kibo').value = SAMPLE; kinfo(); };
+$('kload').onclick = () => { openReview(R.parse($('kibo').value).moves); $('dkibo').close(); analyse(); };
+$('kclear').onclick = () => { openReview([]); $('dkibo').close(); render(); };
+all('[data-ms]').forEach(b => b.onclick = () => { ms = +b.dataset.ms; render(); });
+all('.close').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+/* input on the board */
+$('board').addEventListener('click', e => {
+  const b = $('board').getBoundingClientRect(), k = 640 / b.width, p = [Math.round(((e.clientX - b.left) * k - 40) / 40), Math.round((600 - (e.clientY - b.top) * k) / 40)];
+  if (p.some(v => v < 0 || v > 14)) return;
+  const m = line();
+  if (R.result(m) || m.some(q => R.same(p, q))) return;
+  if (tab === 'play') {
+    if (!P.on || P.busy || over() || P.moves.length % 2 + 1 !== P.me) return;
+    if (!touch.matches || R.same(P.pend, p)) mine(p); else { P.pend = p; render(); }
+  } else if (V.busy || T?.busy) return;
+  else if (!V.A) { openReview([...V.moves, p]); render(); }
+  else tryMove(p);
+});
+$('tplay').onclick = () => { tab = 'play'; render(); }; $('trev').onclick = () => { tab = 'review'; render(); };
+
+/* keep the game across reloads, on this device only */
+const state = () => ({ v: 1, tab, ms, p: { m: P.moves.map(nm), me: P.me, level: P.level, on: P.on, resigned: P.resigned }, k: V.moves.map(nm) });
+let booted = false;
+const save = () => { if (booted) try { localStorage.setItem('omok-review', JSON.stringify(state())); } catch {} };
+function begin(d) {
+  try { d ||= JSON.parse(localStorage.getItem('omok-review')); } catch {}
+  const un = a => R.parse((a || []).join(' ')).moves;
+  if (d?.v === 1) { tab = d.tab; ms = d.ms; Object.assign(P, { moves: un(d.p.m), me: d.p.me, level: d.p.level, on: d.p.on, resigned: d.p.resigned }); openReview(un(d.k)); } else openReview(R.parse(SAMPLE).moves);
+  booted = true; place(); render();
+  if (P.on && !over() && P.moves.length % 2 + 1 !== P.me) aiMove();
+}
+window.claude?.hot?.snapshot?.(state);
+if (window.claude?.hot?.ready) window.claude.hot.ready(d => begin(d?.v ? d : null)); else begin(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
