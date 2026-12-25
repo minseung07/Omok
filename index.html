@@ -163,7 +163,8 @@ async function boot() {
   const t = performance.now();
   binary ||= await getEngine(f => { loading = f; status(); });
   loading = null; const net = performance.now() - t;
-  const src = await (await fetch('worker.js')).text();
+  const read = async f => (await fetch(f)).text();
+  const src = (app ? await read('rapfi.js') + '\n' : '') + await read('worker.js');   // in the app the worker carries the engine script, so it loads nothing itself
   worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
   return new Promise((ok, no) => {
     const fail = m => { const e = new Error(m); worker.terminate(); ready = null; no(e); wait?.no(e); };

@@ -5,7 +5,7 @@ const post = (type, data) => self.postMessage({ type, ...data });
 
 async function init({ base, data }) {
   const tNet = performance.now();
-  importScripts(base + 'rapfi.js');
+  if (!self.Rapfi) importScripts(base + 'rapfi.js');
   engine = await self.Rapfi({
     wasmBinary: data,
     onReceiveStdout: o => out.push(o),
