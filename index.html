@@ -58,37 +58,41 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}
 .app #board{touch-action:none}
 .app button{border-radius:12px;transition:transform .08s}.app button:active:not(:disabled){transform:scale(.97)}
 @media(max-width:760px){
-.app #app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
-.app #wood{grid-row:1}.app #panel{grid-row:2;padding:12px 16px}.app #tabs{grid-row:3;border:0;border-top:1px solid var(--line)}
+.app #app{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}
+.app #wood{grid-row:2}.app #panel{grid-row:3;padding:12px 16px}.app #tabs{grid-row:4;border:0;border-top:1px solid var(--line)}
 .app #board{width:min(100vw,calc(100vh - 332px))}
-.app #wood{padding-top:clamp(0px,(100vh - 100vw - 332px)*.6,64px)}   /* tall phones: some of the spare height goes above the board */
+#bar{display:none}
+.app.tall #bar{display:flex;align-items:center;grid-row:1;height:clamp(44px,(100vh - 100vw - 332px)*.6,60px);padding:0 16px;font-size:18px;font-weight:700}
 .app #tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:0;border-radius:0;font-size:13px;line-height:1.2}
 .app #tabs button[aria-selected=true]{color:var(--blue)}
 .app #tabs button{padding:0}.app #tabs svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.app #tabs .hole{fill:var(--bg)}
 .app #setup,.app #game{min-height:100%}.app #start,.app #gplay,.app #gover{margin-top:auto}
-.app #start,.app #put,.app #toreview,.app #again,.app #go,.app #prev,.app #next{min-height:52px;font-size:17px}
+.app #start,.app #put,.app #toreview,.app #again,.app #prev,.app #next{min-height:52px;font-size:17px}
 .app #put{flex:1 0 100%}
 .app #graph{height:44px;touch-action:none}
 .app #card{touch-action:pan-y}
-.app #more{flex-wrap:nowrap}.app #more button{flex:1 1 auto;min-height:44px;font-size:14px;border-color:var(--line)}
-.app #more button[aria-pressed=true]{border-color:var(--blue)}
+.app #more{flex-wrap:nowrap}.app #more button{flex:1 1 auto;min-height:44px;font-size:14px}
+.app #empty{margin-bottom:auto}.app #sumhome:empty{display:none}
+/* an empty practice tab has its one button where the game's start button is */
+.app #drill .batch:has(+#dbtn[hidden]){flex:1;grid-template-rows:auto auto 1fr}.app #drill .batch:has(+#dbtn[hidden]) button{grid-row:3;align-self:end;min-height:52px;font-size:17px;background:var(--ink);color:var(--bg)}.app #dagain{min-height:52px;font-size:17px}.app #dbtn[hidden]+#dagain{margin-top:auto}
 .app dialog{padding-top:28px;background:linear-gradient(var(--line),var(--line)) center 10px/40px 4px no-repeat,var(--bg);border-radius:20px 20px 0 0;width:100vw}
 }
 .app.rec #app{grid-template-columns:minmax(0,1fr)}.app.rec #wood{display:none}
-#rtotal strong{display:block;font-size:30px;line-height:1.2}#rtotal{margin:6px 0 16px}#gstats{display:flex;flex-direction:column;gap:24px;margin-top:6px}
-.batch{display:flex;flex-direction:column;gap:10px;background:var(--soft);border-radius:12px;padding:14px}.batch .bar{background:var(--line)}
+#rtotal{margin:4px 0 12px}#gstats{display:flex;flex-direction:column;gap:18px;margin-top:4px}
+.batch{display:grid;gap:8px}
 #rshapes h3{margin:0 0 4px;font-size:15px;font-weight:500;color:var(--mut)}#rshapes .rate+h3{margin-top:14px}#rshapes .rate{grid-template-columns:minmax(8em,auto) 1fr auto}
 #trend{display:block;width:100%;touch-action:pan-y}#trend text{font-size:11px;fill:var(--mut)}
 #drill{min-height:100%}#dbtn{margin-top:auto}#dbtn button{min-height:52px;font-size:17px}
 .rate{display:grid;grid-template-columns:3em 1fr auto;gap:8px 12px;align-items:center}.rate>div{display:contents}.rate>div>:last-child{text-align:right}.rate>p{grid-column:1/-1}
-#rlist button{width:100%;min-height:60px;border:0;border-top:1px solid var(--line);border-radius:0;display:grid;grid-template-columns:2.2em 1fr auto;gap:12px;align-items:center;padding:6px 4px;text-align:left}
-#rlist b{font-size:18px}#rlist .w{color:var(--blue)}#rlist .l{color:light-dark(#b3261e,#ff9a8f)}#rlist small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+#rlist button{width:100%;min-height:60px;border:0;border-top:1px solid var(--line);border-radius:0;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:6px 0;text-align:left}
+#rlist .tag{font-size:15px;padding:1px 10px}#rlist small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
 @media(max-width:760px) and (max-height:640px){.app #graph{height:32px}.app #setup p{display:none}.app #panel{padding-block:8px}}
 </style>
 </head>
 <body>
 <script>if (window.OmokApp) document.documentElement.classList.add('app');</script>
 <div id="app">
+<div id="bar" class="applink"></div>
 <div id="tabs" role="tablist"><button role="tab" id="tplay" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18M8 3v18M16 3v18"/><circle cx="8" cy="16" r="4.2" fill="currentColor"/><circle cx="16" cy="8" r="4.2" class="hole"/></svg>대국</button><button role="tab" id="trev" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M4 15l5-5 4 4 7-9"/><circle cx="20" cy="5" r="2" fill="currentColor"/></svg>복기</button><button role="tab" id="tdrill" class="applink" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>실수 풀기</button><button role="tab" id="trec" class="applink" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/></svg>전적</button></div>
 <div id="wood"><svg id="board" viewBox="0 0 640 640" role="img" aria-label="오목판"></svg></div>
 <div id="panel" role="tabpanel">
@@ -278,6 +282,7 @@ function render() {
   draw(); status();
   $('tplay').setAttribute('aria-selected', tab === 'play'); $('trev').setAttribute('aria-selected', tab === 'review'); $('trec').setAttribute('aria-selected', tab === 'record');
   $('tdrill').setAttribute('aria-selected', tab === 'drill'); vis('drill', tab === 'drill'); if (app) { showBatch(); if (tab === 'drill') showDrill(); }
+  text('bar', { play: '대국', review: '복기', drill: '실수 풀기', record: '전적' }[tab]);
   vis('records', tab === 'record'); document.documentElement.classList.toggle('rec', tab === 'record');
   vis('setup', tab === 'play' && !P.on); vis('game', tab === 'play' && P.on); vis('review', tab === 'review');
   all('[data-me]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.me === P.me));
@@ -343,12 +348,13 @@ function learn(moves, G, A) {
 const tally = a => { const w = a.filter(g => g.win === g.me).length, d = a.filter(g => !g.win).length, l = a.length - w - d; return { w, d, l, pct: w + l ? Math.round(w / (w + l) * 100) : 0, say: `${w}승 ${l}패${d ? ` ${d}무` : ''}` }; };
 const when = (t, o = { hour: 'numeric', minute: '2-digit' }) => new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', ...o });
 const rate = (n, pct, say) => `<div><strong>${n}</strong><span class="bar"><i style="width:${pct}%"></i></span><span>${say}</span></div>`;
+const tag = (n, c) => `<span class="tag" style="background:${c}">${n}</span>`;
 let stats = false, trend = [];
 function showGames() {
   const all = tally(games);
   press('rgames', !stats); press('rstats', stats); vis('glist', !stats); vis('gstats', stats);
-  $('rtotal').innerHTML = games.length ? `<span class="mut">AI와 ${games.length}판</span><strong>${all.say}</strong><span class="mut">승률 ${all.pct}%</span>` : '<h1>아직 끝낸 대국이 없습니다</h1><p class="mut">AI와 5수 이상 두고 끝내면 여기에 남습니다.</p>';
-  $('rlist').innerHTML = games.map((g, i) => `<button data-g="${i}">${g.win ? g.win === g.me ? '<b class="w">승</b>' : '<b class="l">패</b>' : '<b>무</b>'}<span>${LV[g.level]} AI · 나는 ${CO[g.me]}<small>${when(g.t)}</small></span><span style="text-align:right"><small>${g.m.split(' ').length}수${{ resign: ' 기권', forbid: ' 금수' }[g.why] || ''}</small>${g.acc != null ? `<small>정확도 ${g.acc}%</small>` : ''}</span></button>`).join('');
+  $('rtotal').innerHTML = games.length ? `<h1>${all.say}</h1><p class="mut">AI와 ${games.length}판 · 승률 ${all.pct}%</p>` : '<h1>아직 끝낸 대국이 없습니다</h1><p class="mut">AI와 5수 이상 두고 끝내면 여기에 남습니다.</p>';
+  $('rlist').innerHTML = games.map((g, i) => `<button data-g="${i}">${g.win ? g.win === g.me ? tag('승', K.win[2]) : tag('패', K.blunder[2]) : tag('무', K.good[2])}<span>${LV[g.level]} AI · 나는 ${CO[g.me]}<small>${when(g.t)}</small></span><span style="text-align:right"><small>${g.m.split(' ').length}수${{ resign: ' 기권', forbid: ' 금수' }[g.why] || ''}</small>${g.acc != null ? `<small>정확도 ${g.acc}%</small>` : ''}</span></button>`).join('');
   const by = (n, a) => { const t = tally(a); return a.length ? rate(n, t.pct, `${t.pct}% · ${t.say}`) : ''; };
   $('rcolors').innerHTML = [1, 2].map(c => by(CO[c], games.filter(g => g.me === c))).join('') || '<p class="mut">끝낸 대국이 없습니다.</p>';
   $('rlevels').innerHTML = LV.map((n, i) => i ? by(n, games.filter(g => g.level === i)) : '').join('') || '<p class="mut">끝낸 대국이 없습니다.</p>';
@@ -613,6 +619,9 @@ function begin(d) {
 
 /* Android app: gestures, back button, sharing */
 if (app) {
+  // the title line is there on every tab, or on none when the board needs the height
+  const fit = () => document.documentElement.classList.toggle('tall', phone.matches && innerHeight - innerWidth - 332 >= 44);
+  fit(); addEventListener('resize', fit);
   // stepping goes under the thumb, everything else one row above it
   $('more').append($('pv'), $('win'), $('auto'), $('exit')); $('review').insertBefore($('more'), $('prev').parentNode);
   $('dkibo').setAttribute('autofocus', '');   // keeps the keyboard down until the text box is tapped
