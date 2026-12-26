@@ -4,6 +4,7 @@
 
 - Android 8.0 이상, Android System WebView 123 이상
 - 앱에서만 쓰는 화면과 동작은 `index.html`의 `.app` 스타일과 `if (app)` 코드에 있습니다.
+- 끝낸 대국(전적)은 앱의 localStorage `omok-games`에 최근 1000판까지 저장합니다. 앱을 지우면 함께 지워집니다.
 - 진동, 공유, 클립보드, 뒤로 가기는 `MainActivity.kt`가 `window.OmokApp`으로 연결합니다.
 
 ## 빌드

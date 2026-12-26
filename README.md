@@ -22,7 +22,7 @@ python3 -m http.server 8000
 
 ## 안드로이드 앱
 
-같은 화면을 휴대폰에 맞게 다듬은 앱이 `android/`에 있습니다. 엔진까지 담겨 있어 인터넷 없이 동작합니다. 빌드 방법은 [android/README.md](android/README.md)에 있습니다.
+같은 화면을 휴대폰에 맞게 다듬은 앱이 `android/`에 있습니다. 엔진까지 담겨 있어 인터넷 없이 동작하고, 전적과 통계, 내 실수를 문제로 다시 푸는 기능이 더 있습니다. 빌드 방법은 [android/README.md](android/README.md)에 있습니다.
 
 ## 파일
 

@@ -61,9 +61,10 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}
 .app #app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
 .app #wood{grid-row:1}.app #panel{grid-row:2;padding:12px 16px}.app #tabs{grid-row:3;border:0;border-top:1px solid var(--line)}
 .app #board{width:min(100vw,calc(100vh - 332px))}
+.app #wood{padding-top:clamp(0px,(100vh - 100vw - 332px)*.6,64px)}   /* tall phones: some of the spare height goes above the board */
 .app #tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:0;border-radius:0;font-size:13px;line-height:1.2}
 .app #tabs button[aria-selected=true]{color:var(--blue)}
-.app #tabs svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.app #tabs .hole{fill:var(--bg)}
+.app #tabs button{padding:0}.app #tabs svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.app #tabs .hole{fill:var(--bg)}
 .app #setup,.app #game{min-height:100%}.app #start,.app #gplay,.app #gover{margin-top:auto}
 .app #start,.app #put,.app #toreview,.app #again,.app #go,.app #prev,.app #next{min-height:52px;font-size:17px}
 .app #put{flex:1 0 100%}
@@ -73,13 +74,22 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}
 .app #more button[aria-pressed=true]{border-color:var(--blue)}
 .app dialog{padding-top:28px;background:linear-gradient(var(--line),var(--line)) center 10px/40px 4px no-repeat,var(--bg);border-radius:20px 20px 0 0;width:100vw}
 }
+.app.rec #app{grid-template-columns:minmax(0,1fr)}.app.rec #wood{display:none}
+#rtotal strong{display:block;font-size:30px;line-height:1.2}#rtotal{margin:6px 0 16px}#gstats{display:flex;flex-direction:column;gap:24px;margin-top:6px}
+.batch{display:flex;flex-direction:column;gap:10px;background:var(--soft);border-radius:12px;padding:14px}.batch .bar{background:var(--line)}
+#rshapes h3{margin:0 0 4px;font-size:15px;font-weight:500;color:var(--mut)}#rshapes .rate+h3{margin-top:14px}#rshapes .rate{grid-template-columns:minmax(8em,auto) 1fr auto}
+#trend{display:block;width:100%;touch-action:pan-y}#trend text{font-size:11px;fill:var(--mut)}
+#drill{min-height:100%}#dbtn{margin-top:auto}#dbtn button{min-height:52px;font-size:17px}
+.rate{display:grid;grid-template-columns:3em 1fr auto;gap:8px 12px;align-items:center}.rate>div{display:contents}.rate>div>:last-child{text-align:right}.rate>p{grid-column:1/-1}
+#rlist button{width:100%;min-height:60px;border:0;border-top:1px solid var(--line);border-radius:0;display:grid;grid-template-columns:2.2em 1fr auto;gap:12px;align-items:center;padding:6px 4px;text-align:left}
+#rlist b{font-size:18px}#rlist .w{color:var(--blue)}#rlist .l{color:light-dark(#b3261e,#ff9a8f)}#rlist small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
 @media(max-width:760px) and (max-height:640px){.app #graph{height:32px}.app #setup p{display:none}.app #panel{padding-block:8px}}
 </style>
 </head>
 <body>
 <script>if (window.OmokApp) document.documentElement.classList.add('app');</script>
 <div id="app">
-<div id="tabs" role="tablist"><button role="tab" id="tplay" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18M8 3v18M16 3v18"/><circle cx="8" cy="16" r="4.2" fill="currentColor"/><circle cx="16" cy="8" r="4.2" class="hole"/></svg>대국</button><button role="tab" id="trev" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M4 15l5-5 4 4 7-9"/><circle cx="20" cy="5" r="2" fill="currentColor"/></svg>복기</button></div>
+<div id="tabs" role="tablist"><button role="tab" id="tplay" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18M8 3v18M16 3v18"/><circle cx="8" cy="16" r="4.2" fill="currentColor"/><circle cx="16" cy="8" r="4.2" class="hole"/></svg>대국</button><button role="tab" id="trev" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M4 15l5-5 4 4 7-9"/><circle cx="20" cy="5" r="2" fill="currentColor"/></svg>복기</button><button role="tab" id="tdrill" class="applink" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>실수 풀기</button><button role="tab" id="trec" class="applink" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.4" fill="currentColor"/><circle cx="4" cy="12" r="1.4" fill="currentColor"/><circle cx="4" cy="18" r="1.4" fill="currentColor"/></svg>전적</button></div>
 <div id="wood"><svg id="board" viewBox="0 0 640 640" role="img" aria-label="오목판"></svg></div>
 <div id="panel" role="tabpanel">
 
@@ -104,6 +114,26 @@ dialog{margin:auto 0 0;border-radius:14px 14px 0 0}
 <div class="row fill"><button id="prev">이전</button><button id="next" class="pri">다음</button><button id="pv" aria-pressed="false">추천 수순</button><button id="win">이겨 보기</button><button id="auto" aria-pressed="false">AI 응수</button><button id="exit">실전으로</button></div>
 <div class="row fill" id="more"><button id="spot" aria-pressed="true">블루스팟</button><button id="sumopen">요약</button><button class="kopen">기보</button></div>
 <div id="sumhome"></div>
+</section>
+
+<section id="records" hidden>
+<div class="row fill" role="group" aria-label="전적 보기 방식"><button id="rgames">대국</button><button id="rstats">통계</button></div>
+<div id="glist"><div id="rtotal"></div><div id="rlist"></div></div>
+<div id="gstats">
+<div class="batch"><p></p><div class="bar"><i></i></div><button></button></div>
+<div><h2>흑백 승률</h2><div class="rate" id="rcolors"></div></div>
+<div><h2>AI 단계별 승률</h2><div class="rate" id="rlevels"></div></div>
+<div><h2>내 정확도 추이</h2><p class="mut" id="tread" role="status"></p><svg id="trend" viewBox="0 0 340 130" role="img"></svg></div>
+<div><h2>자주 놓치는 모양</h2><div id="rshapes"></div></div>
+</div>
+</section>
+
+<section id="drill" hidden>
+<div><h1 id="dtitle" role="status"></h1><p class="mut" id="dsub"></p></div>
+<p id="dtext"></p>
+<div class="batch"><p></p><div class="bar"><i></i></div><button></button></div>
+<div class="row fill" id="dbtn"><button id="dshow">정답 보기</button><button id="dnext" class="pri">다음 문제</button></div>
+<button id="dagain">푼 문제 다시 풀기</button>
 </section>
 </div>
 </div>
@@ -185,7 +215,7 @@ const ask = (moves, o = {}) => chain = chain.catch(() => {}).then(async () => {
 });
 
 /* what the board shows */
-const line = () => tab === 'play' ? P.moves : T ? V.moves.slice(0, T.from).concat(T.moves.slice(0, T.at)) : V.moves.slice(0, V.cur);
+const line = () => tab === 'play' ? P.moves : tab === 'drill' ? (!D ? [] : D.p && !aim ? [...D.m, D.p] : D.m) : T ? V.moves.slice(0, T.from).concat(T.moves.slice(0, T.at)) : V.moves.slice(0, V.cur);
 const C = i => 40 + i * 40, X = p => C(p[0]), Y = p => 600 - p[1] * 40;
 const grid = Array.from({ length: 15 }, (_, i) => `<path d="M${C(i)} 40V600M40 ${C(i)}H600" stroke="#6b4a16" stroke-width="${i % 14 ? 1 : 2}"/><text x="${C(i)}" y="634" text-anchor="middle">${'ABCDEFGHIJKLMNO'[i]}</text><text x="12" y="${645 - C(i)}" text-anchor="middle">${i + 1}</text>`).join('')
   + [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]].map(p => `<circle cx="${X(p)}" cy="${Y(p)}" r="4" fill="#6b4a16"/>`).join('');
@@ -196,7 +226,7 @@ function draw() {
   let m = line(), s = '<g style="font:500 13px \'IBM Plex Sans KR\',sans-serif;fill:#4a3208">' + grid;
   const g = tab === 'review' && !T ? V.G[V.cur - 1] : null, show = pv && g?.line?.length, main = show ? V.cur - 1 : T && tab === 'review' ? T.from : m.length;
   if (show) m = V.moves.slice(0, V.cur - 1).concat(g.line);
-  m.forEach((p, i) => s += stone(p, i, i < main ? (tab === 'play' ? '' : i + 1) : i - main + 1, i >= main ? '#1f5bff' : i === m.length - 1 ? '#c22f1f' : ''));
+  m.forEach((p, i) => s += stone(p, i, i < main ? (tab === 'play' || tab === 'drill' ? '' : i + 1) : i - main + 1, i >= main ? '#1f5bff' : i === m.length - 1 ? '#c22f1f' : ''));
   if (m.length % 2 === 0 && m.length && !R.result(m) && !(tab === 'play' && (!P.on || P.me === 2))) {
     const b = R.board(m);
     for (let x = 0; x < 15; x++) for (let y = 0; y < 15; y++) if (!b[R.idx(x, y)] && R.forbidden(b, [x, y])) s += cross([x, y]);
@@ -204,6 +234,9 @@ function draw() {
   if (tab === 'play') {
     if (P.hint) s += blue(P.hint);
     if (P.pend) s += `<g opacity=".6">${stone(P.pend, P.me - 1, '')}</g><circle cx="${X(P.pend)}" cy="${Y(P.pend)}" r="26" fill="none" stroke="#1f5bff" stroke-width="4"/>`;
+  } else if (tab === 'drill') {
+    if (D && !D.p) s += `<circle cx="${X(D.was)}" cy="${Y(D.was)}" r="17" fill="none" stroke="#c22f1f" stroke-width="3" stroke-dasharray="7 5"/>`;
+    if (D?.best && !R.same(D.best, D.p)) s += blue(D.best);
   } else if (T) { const b = T.info[T.at]?.pv?.[0]?.line?.[0]; if (T.spot && b && !T.busy && !R.result(m)) s += blue(b); }
   else if (!show && spot && g?.best && !R.same(g.best, V.moves[V.cur - 1]) && !['win', 'lost', 'open'].includes(g.k)) s += blue(g.best);
   if (aim) s += `<path d="M${X(aim)} 40V600M40 ${Y(aim)}H600" stroke="#1f5bff" stroke-width="3"/><g opacity=".75">${stone(aim, m.length, '')}</g><circle cx="${X(aim)}" cy="${Y(aim)}" r="30" fill="none" stroke="#1f5bff" stroke-width="5"/>`;
@@ -243,7 +276,9 @@ const winFrom = () => {
 };
 function render() {
   draw(); status();
-  $('tplay').setAttribute('aria-selected', tab === 'play'); $('trev').setAttribute('aria-selected', tab === 'review');
+  $('tplay').setAttribute('aria-selected', tab === 'play'); $('trev').setAttribute('aria-selected', tab === 'review'); $('trec').setAttribute('aria-selected', tab === 'record');
+  $('tdrill').setAttribute('aria-selected', tab === 'drill'); vis('drill', tab === 'drill'); if (app) { showBatch(); if (tab === 'drill') showDrill(); }
+  vis('records', tab === 'record'); document.documentElement.classList.toggle('rec', tab === 'record');
   vis('setup', tab === 'play' && !P.on); vis('game', tab === 'play' && P.on); vis('review', tab === 'review');
   all('[data-me]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.me === P.me));
   all('[data-lv]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lv === P.level));
@@ -279,6 +314,139 @@ function render() {
 const place = () => (phone.matches ? $('sumslot') : $('sumhome')).append($('sum'));
 phone.addEventListener('change', () => { $('dsum').open && $('dsum').close(); place(); render(); });
 
+/* finished games, kept on the phone by the app */
+let games = [], D = null;
+try { games = JSON.parse(localStorage.getItem('omok-games')) || []; } catch {}
+function keep() {
+  const r = over();
+  if (!app || !r || P.moves.length < 5) return;   // shorter games cannot be reviewed either
+  games.unshift({ t: Date.now(), me: P.me, level: P.level, win: r.win, why: r.why, m: P.moves.map(nm).join(' ') });
+  games.length = Math.min(games.length, 1000);
+  saveGames();
+}
+const saveGames = () => { try { localStorage.setItem('omok-games', JSON.stringify(games)); } catch {} };
+// what a finished review says about the player's own moves: accuracy, and the mistakes to practise
+function learn(moves, G, A) {
+  const key = moves.map(nm).join(' ');
+  for (const g of games) if (g.m === key) {
+    const mine = G.map((v, i) => ({ v, i })).filter(({ i }) => i % 2 + 1 === g.me), acc = mine.filter(({ v }) => v.acc != null), old = new Map((g.x || []).map(x => [x.i, x]));
+    const form = (n, p, c) => { const b = R.board(moves, n); if (!p || b[R.idx(...p)]) return ''; const f = R.shape(b, p, c); return f.five ? '다섯' : R.made(f); };
+    g.seen = 1; g.acc = acc.length ? Math.round(acc.reduce((t, { v }) => t + v.acc, 0) / acc.length) : null;
+    g.x = mine.filter(({ v, i }) => ['mistake', 'blunder', 'miss', 'forbid'].includes(v.k) && (R.mate(A[i]?.pv?.[0]?.ev) > 0 || !(A[i]?.pv?.[0]?.wr < .1))).map(({ v, i }) => {
+      const reply = A[i + 1]?.pv?.[0], w = v.k === 'miss' || v.k === 'forbid' ? v.k : R.mate(reply?.ev) > 0 ? 'give' : 'drift';
+      return { i, w, s: w === 'miss' ? form(i, v.best, g.me) : w === 'give' ? form(i + 1, reply.line[0], 3 - g.me) : '', ok: old.get(i)?.ok };
+    });
+  }
+  if (D?.g.m === key) D = null;   // its mistakes were just worked out again
+  saveGames(); showGames(); if (!D) nextDrill();
+}
+const tally = a => { const w = a.filter(g => g.win === g.me).length, d = a.filter(g => !g.win).length, l = a.length - w - d; return { w, d, l, pct: w + l ? Math.round(w / (w + l) * 100) : 0, say: `${w}승 ${l}패${d ? ` ${d}무` : ''}` }; };
+const when = (t, o = { hour: 'numeric', minute: '2-digit' }) => new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', ...o });
+const rate = (n, pct, say) => `<div><strong>${n}</strong><span class="bar"><i style="width:${pct}%"></i></span><span>${say}</span></div>`;
+let stats = false, trend = [];
+function showGames() {
+  const all = tally(games);
+  press('rgames', !stats); press('rstats', stats); vis('glist', !stats); vis('gstats', stats);
+  $('rtotal').innerHTML = games.length ? `<span class="mut">AI와 ${games.length}판</span><strong>${all.say}</strong><span class="mut">승률 ${all.pct}%</span>` : '<h1>아직 끝낸 대국이 없습니다</h1><p class="mut">AI와 5수 이상 두고 끝내면 여기에 남습니다.</p>';
+  $('rlist').innerHTML = games.map((g, i) => `<button data-g="${i}">${g.win ? g.win === g.me ? '<b class="w">승</b>' : '<b class="l">패</b>' : '<b>무</b>'}<span>${LV[g.level]} AI · 나는 ${CO[g.me]}<small>${when(g.t)}</small></span><span style="text-align:right"><small>${g.m.split(' ').length}수${{ resign: ' 기권', forbid: ' 금수' }[g.why] || ''}</small>${g.acc != null ? `<small>정확도 ${g.acc}%</small>` : ''}</span></button>`).join('');
+  const by = (n, a) => { const t = tally(a); return a.length ? rate(n, t.pct, `${t.pct}% · ${t.say}`) : ''; };
+  $('rcolors').innerHTML = [1, 2].map(c => by(CO[c], games.filter(g => g.me === c))).join('') || '<p class="mut">끝낸 대국이 없습니다.</p>';
+  $('rlevels').innerHTML = LV.map((n, i) => i ? by(n, games.filter(g => g.level === i)) : '').join('') || '<p class="mut">끝낸 대국이 없습니다.</p>';
+  trend = games.filter(g => g.acc != null).slice(0, 20).reverse(); showTrend();
+  const top = w => { const n = {}; games.forEach(g => g.x?.forEach(x => { if (x.w === w) n[x.s || '그 밖의 수순'] = (n[x.s || '그 밖의 수순'] || 0) + 1; })); const a = Object.entries(n).sort((p, q) => q[1] - p[1]).slice(0, 4); return a.map(([k, v]) => rate(k === '그 밖의 수순' ? k : k + ' 만들기', v / a[0][1] * 100, v + '번')).join(''); };
+  const miss = top('miss'), give = top('give');
+  $('rshapes').innerHTML = (miss && `<h3>내가 놓친 승리의 첫 수</h3><div class="rate">${miss}</div>`) + (give && `<h3>상대에게 내준 승리의 첫 수</h3><div class="rate">${give}</div>`) || `<p class="mut">${games.some(g => g.seen) ? '복기한 판에서 놓친 승리나 내준 승리가 없습니다.' : '복기한 대국이 쌓이면 나타납니다.'}</p>`;
+}
+function showTrend(at = -1) {
+  const n = trend.length, x = i => 34 + i * 284 / Math.max(1, n - 1), y = v => 110 - v, hit = at < 0 ? n - 1 : at;
+  vis('trend', n > 1);
+  text('tread', !n ? '복기한 대국이 2판 이상이면 그래프가 나타납니다.' : n < 2 ? `${when(trend[0].t, {})} 정확도 ${trend[0].acc}%. 한 판 더 복기하면 그래프가 나타납니다.` : at < 0 ? `최근 ${n}판 평균 ${Math.round(trend.reduce((s, g) => s + g.acc, 0) / n)}%` : `${when(trend[at].t)} · ${LV[trend[at].level]} AI · ${trend[at].acc}%`);
+  if (n < 2) return;
+  $('trend').setAttribute('aria-label', `최근 ${n}판의 정확도: ${trend.map(g => g.acc + '%').join(', ')}`);
+  $('trend').innerHTML = [0, 50, 100].map(v => `<path d="M34 ${y(v)}H318" stroke="var(--line)"/><text x="28" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('')
+    + (at < 0 ? '' : `<path d="M${x(at)} 10V110" stroke="var(--mut)"/>`)
+    + `<path d="M${trend.map((g, i) => x(i) + ' ' + y(g.acc)).join('L')}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(hit)}" cy="${y(trend[hit].acc)}" r="5" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/>`
+    + `<text x="34" y="126">${when(trend[0].t, {})}</text><text x="318" y="126" text-anchor="end">${when(trend[n - 1].t, {})}</text>`;
+}
+
+/* reviewing the games that have not been reviewed yet, one after another */
+let bat = null;
+const unseen = () => games.filter(g => !g.seen);
+function showBatch() {
+  const n = unseen().length;
+  all('.batch').forEach(e => {
+    e.hidden = !bat && !n;
+    e.children[0].textContent = bat ? `${bat.i} / ${bat.n}판 분석 중` : `아직 복기하지 않은 대국이 ${n}판 있습니다. 분석하면 실수 문제와 통계에 들어갑니다. 한 판에 20초쯤 걸립니다.`;
+    e.children[1].hidden = !bat; if (bat) e.children[1].firstChild.style.width = (bat.i - 1 + (V.busy ? V.cur / V.moves.length : 0)) / bat.n * 100 + '%';
+    e.children[2].textContent = bat ? '멈추기' : `${n}판 분석하기`;
+  });
+}
+async function runBatch() {
+  const q = unseen(), me = bat = { i: 0, n: q.length };
+  for (const g of q) { if (bat !== me) return; if (g.seen) continue; me.i++; openReview(R.parse(g.m).moves); await analyse(); if (!g.seen) break; }
+  if (bat === me) { bat = null; render(); }
+}
+all('.batch button').forEach(b => b.onclick = () => { if (bat) { bat = null; openReview(V.moves); render(); } else runBatch(); });
+
+/* practising the player's own mistakes. D: { g, x: the game and the mistake, m: moves before it, was: the move played, p: the try, res, say, best } */
+const passed = new Set();
+function nextDrill() {
+  const q = games.flatMap(g => (g.x || []).filter(x => !x.ok).map(x => ({ g, x }))), id = e => e.g.t + '/' + e.x.i;
+  if (D) passed.add(id(D));
+  let e = q.find(v => !passed.has(id(v)));
+  if (!e && q.length) { passed.clear(); e = q[0]; }
+  if (!e) { D = null; return; }
+  const m = R.parse(e.g.m).moves, d = D = { ...e, m: m.slice(0, e.x.i), was: m[e.x.i], p: null, res: '', say: '', busy: false, best: null, pre: null };
+  if (tab === 'drill') warm(d);
+}
+const warm = d => d.pre ||= ask(d.m, { ms: 1000, n: 2, skip: () => D !== d }).then(r => {
+  // a longer look may find that the move was right after all; then there is nothing to practise
+  if (r && D === d && R.same(r.pv[0]?.line[0] || r.move, d.was)) { d.x.ok = 2; saveGames(); nextDrill(); render(); }
+  return r;
+}).catch(e => { d.pre = null; throw e; });
+function showDrill() {
+  const left = games.reduce((n, g) => n + (g.x || []).filter(x => !x.ok).length, 0), done = games.some(g => g.x?.some(x => x.ok === 1)), d = D;
+  vis('dbtn', d); vis('dagain', !d && done); vis('dtext', d);
+  if (!d) {
+    text('dtitle', done ? '문제를 모두 풀었습니다' : '아직 풀 문제가 없습니다');
+    text('dsub', unseen().length ? '' : done ? '새로 둔 대국을 복기하면 문제가 더 생깁니다.' : '대국을 끝내고 복기하면 내가 실수한 장면이 문제로 나옵니다.');
+    return;
+  }
+  warm(d).catch(() => {});
+  text('dtitle', d.busy ? '확인하는 중' : d.res === 'ok' ? '정답입니다' : d.res === 'no' ? '아쉽습니다' : d.res === 'void' ? '다음 문제로 넘어가 주세요' : `${CO[d.g.me]} 차례, 어디에 둘까요?`);
+  text('dsub', `${when(d.g.t, {})} ${LV[d.g.level]} AI와 둔 판 ${d.x.i + 1}수 · 남은 문제 ${left}개`);
+  text('dtext', d.say || { miss: '이길 수 있었던 장면입니다. 이기는 첫 수를 찾아보세요.', give: '실전에서는 상대에게 이기는 수순을 내줬습니다. 더 좋은 수를 찾아보세요.', forbid: '실전에서는 금수 자리에 뒀습니다. 다른 수를 찾아보세요.', drift: '실전에서는 여기서 승률이 크게 떨어졌습니다. 더 좋은 수를 찾아보세요.' }[d.x.w] + ' 점선이 실전에서 둔 자리입니다.');
+  vis('dshow', d.res !== 'ok' && d.res !== 'void'); $('dshow').disabled = d.busy || !!d.best;
+  text('dnext', d.res ? '다음 문제' : '건너뛰기');
+}
+async function tryDrill(p) {
+  const d = D, c = d.g.me, n = nm(p), set = (res, say) => { Object.assign(d, { busy: false, res, say }); render(); };
+  d.p = null;
+  if (c === 1 && R.forbidden(R.board(d.m), p)) return set('', `${n}${/[2459]$/.test(n) ? '는' : '은'} 금수라서 둘 수 없습니다.`);
+  d.p = p;
+  if (R.same(p, d.was)) return set('no', '실전에서 둔 수입니다. 다른 자리를 눌러 다시 찾아보세요.');
+  d.busy = true; render();
+  try {
+    const pre = await warm(d), m = [...d.m, p], post = R.result(m) ? null : await ask(m, { ms: 1000, n: 1, skip: () => D !== d });
+    if (D !== d || !pre) return;
+    const g = R.grade(m, d.m.length, pre, post);
+    if (g.k === 'lost') { d.x.ok = 2; saveGames(); return set('void', '더 깊이 보니 이미 진 장면이라 문제에서 뺐습니다.'); }
+    if (['win', 'brill', 'only', 'best', 'exc', 'good', 'forced', 'open'].includes(g.k)) { d.x.ok = 1; saveGames(); app.buzz(true); return set('ok', g.k === 'open' ? '좋은 수입니다.' : g.t); }
+    // says what is wrong with the try without giving the answer away
+    set('no', (R.mate(post?.pv[0]?.ev) > 0 ? '상대에게 이기는 수순을 내줍니다.' : g.k === 'miss' ? '이길 기회를 놓칩니다.' : `승률이 ${Math.round(g.loss * 100)}%p 떨어집니다.`) + ' 다른 자리를 눌러 다시 찾아보세요.');
+  } catch (e) { if (D === d) { d.p = null; set('', '확인하지 못했습니다. 다시 눌러 주세요.'); console.warn(e); } }
+}
+$('dnext').onclick = () => { nextDrill(); render(); };
+$('dshow').onclick = async () => {
+  const d = D; d.busy = true; render();
+  try { const r = await warm(d); if (D !== d || !r) return; const L = r.pv[0]?.line || []; d.best = L[0] || r.move; d.p = null; d.res = ''; d.say = R.mate(r.pv[0]?.ev) > 0 ? `${R.ro(L.map(nm))} 이길 수 있습니다. 직접 눌러 확인해 보세요.` : `엔진은 ${R.ga(d.best)} 가장 좋다고 봅니다. 직접 눌러 확인해 보세요.`; }
+  catch { d.say = '정답을 가져오지 못했습니다. 다시 눌러 주세요.'; }
+  d.busy = false; render();
+};
+$('dagain').onclick = () => { games.forEach(g => g.x?.forEach(x => { if (x.ok === 1) delete x.ok; })); passed.clear(); saveGames(); nextDrill(); render(); };
+$('rgames').onclick = () => { stats = false; showGames(); }; $('rstats').onclick = () => { stats = true; showGames(); };
+{ const pick = e => { const b = $('trend').getBoundingClientRect(), n = trend.length; showTrend(Math.max(0, Math.min(n - 1, Math.round(((e.clientX - b.left) / b.width * 340 - 34) / 284 * (n - 1))))); }; $('trend').addEventListener('pointerdown', pick); $('trend').addEventListener('pointermove', pick); }
+
 /* playing */
 async function aiMove() {
   const tok = ++P.tok, L = R.LEVELS[P.level], t = performance.now();
@@ -290,14 +458,14 @@ async function aiMove() {
     await new Promise(k => setTimeout(k, Math.max(0, 450 - (performance.now() - t))));
     if (tok !== P.tok) return;
     if (!p) throw new Error('엔진이 둘 자리를 찾지 못했습니다');
-    P.moves.push(p); P.busy = false; app?.buzz(true); render();
+    P.moves.push(p); P.busy = false; app?.buzz(true); keep(); render();
   } catch (e) { if (tok === P.tok) { P.busy = false; P.err = 'AI가 두지 못했습니다. 무르기를 눌러 다시 두세요.'; console.warn(e); render(); } }
 }
 function mine(p) {
   const b = R.board(P.moves);
   if (P.me === 1 && R.forbidden(b, p)) { P.pend = null; draw(); text('gsub', `${nm(p)}${/[2459]$/.test(nm(p)) ? '는' : '은'} 금수라서 둘 수 없습니다.`); return; }
   P.moves.push(p); P.pend = P.hint = null; P.err = '';
-  over() ? render() : aiMove();
+  if (over()) { keep(); render(); } else aiMove();
 }
 function start() { P.tok++; Object.assign(P, { moves: [], on: true, resigned: false, pend: null, hint: null, busy: false, err: '' }); P.me === 2 ? aiMove() : (render(), ensure().then(status, () => {})); }
 $('levels').innerHTML = LV.slice(1).map((n, i) => `<button data-lv="${i + 1}">${n}</button>`).join('');
@@ -310,14 +478,14 @@ let sureTill = 0;
 $('resign').onclick = () => {
   // a thumb can slip on a phone, so the app asks for a second tap
   if (app && Date.now() > sureTill) { sureTill = Date.now() + 3000; text('resign', '정말 기권?'); setTimeout(() => text('resign', '기권'), 3000); return; }
-  sureTill = 0; text('resign', '기권'); P.tok++; P.busy = false; P.resigned = true; P.pend = P.hint = null; render();
+  sureTill = 0; text('resign', '기권'); P.tok++; P.busy = false; P.resigned = true; P.pend = P.hint = null; keep(); render();
 };
 $('hint').onclick = async () => { const tok = ++P.tok; P.busy = true; render(); try { const r = await ask(P.moves, { ms: 500, n: 1 }); if (tok !== P.tok) return; P.hint = r.pv[0]?.line[0] || r.move; } catch { if (tok === P.tok) P.err = '힌트를 가져오지 못했습니다.'; } if (tok === P.tok) { P.busy = false; render(); } };
 $('toreview').onclick = () => { openReview(P.moves.slice()); tab = 'review'; analyse(); };
 
 /* review */
-let job = 0;
-function openReview(m) { job++; if (T) T.tok = -1; T = null; pv = false; V = { moves: m, cur: m.length, A: null, G: [], stat: null, busy: false, err: '' }; $('graph').innerHTML = ''; text('copied', ''); }
+let job = 0, listed = false;   // listed: the game was opened from the list, so back returns there
+function openReview(m) { job++; listed = false; if (T) T.tok = -1; T = null; pv = false; V = { moves: m, cur: m.length, A: null, G: [], stat: null, busy: false, err: '' }; $('graph').innerHTML = ''; text('copied', ''); }
 function graph() {
   $('graph').innerHTML = V.moves.map((_, i) => { const g = V.G[i], v = g ? (g.sure ? (g.sure === 1 ? 1 : 0) : g.after) : 0; return `<button data-n="${i + 1}" aria-label="${i + 1}수로 이동"><i style="height:${g ? Math.max(2, v * 100) : 0}%"></i>${g && KEY.includes(g.k) ? `<b style="background:${K[g.k][2]}"></b>` : ''}</button>`; }).join('');
 }
@@ -331,6 +499,7 @@ function finish() {
   const s = v => (v / 1000).toFixed(1) + '초';
   stat.rows = [['분석한 장면', `${stat.count}개, 한 수당 ${ms / 1000}초 설정`], ['분석에 걸린 시간', s(stat.took)], ['탐색 속도', `초당 ${Math.round(stat.nodes / stat.busy * 1000).toLocaleString()}개`], ['평균 탐색 깊이', (stat.depth / stat.count).toFixed(1) + '수'], [app ? '엔진 읽기' : '엔진 내려받기', s(load.net)], ['엔진 준비', s(load.boot)]];
   $('stats').innerHTML = stat.rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  if (app) learn(moves, G, V.A);
   stat.done = true; go(top.length ? top[0][1] + 1 : moves.length);
 }
 async function analyse() {
@@ -406,10 +575,11 @@ all('.close').forEach(b => b.onclick = () => b.closest('dialog').close());
 
 /* input on the board */
 const point = e => { const b = $('board').getBoundingClientRect(), k = 640 / b.width, p = [Math.round(((e.clientX - b.left) * k - 40) / 40), Math.round((600 - (e.clientY - b.top) * k) / 40)]; return p.some(v => v < 0 || v > 14) ? null : p; };
-const canPlay = p => { const m = line(); return !R.result(m) && !m.some(q => R.same(p, q)) && (tab === 'play' ? P.on && !P.busy && !over() && P.moves.length % 2 + 1 === P.me : !V.busy && !T?.busy); };
+const canPlay = p => { const m = line(); return !R.result(m) && !m.some(q => R.same(p, q)) && (tab === 'play' ? P.on && !P.busy && !over() && P.moves.length % 2 + 1 === P.me : tab === 'drill' ? D && !D.busy && D.res !== 'ok' : !V.busy && !T?.busy); };
 function tap(p) {
   if (!p || !canPlay(p)) return;
   if (tab === 'play') { if (!touch.matches || R.same(P.pend, p)) mine(p); else { P.pend = p; render(); } }
+  else if (tab === 'drill') tryDrill(p);
   else if (!V.A) { openReview([...V.moves, p]); render(); }
   else tryMove(p);
 }
@@ -424,6 +594,9 @@ else {
   $('board').addEventListener('pointercancel', () => { aim = null; draw(); });
 }
 $('tplay').onclick = () => { tab = 'play'; render(); }; $('trev').onclick = () => { tab = 'review'; render(); };
+$('tdrill').onclick = () => { tab = 'drill'; if (!D) nextDrill(); render(); $('panel').scrollTop = 0; };
+$('trec').onclick = () => { tab = 'record'; showGames(); render(); $('panel').scrollTop = 0; };
+$('rlist').addEventListener('click', e => { const g = games[e.target.closest('button')?.dataset.g]; if (g) { openReview(R.parse(g.m).moves); listed = true; tab = 'review'; render(); $('panel').scrollTop = 0; } });
 
 /* keep the game across reloads, on this device only */
 const state = () => ({ v: 1, tab, ms, p: { m: P.moves.map(nm), me: P.me, level: P.level, on: P.on, resigned: P.resigned }, k: V.moves.map(nm) });
@@ -433,7 +606,7 @@ function begin(d) {
   try { d ||= JSON.parse(localStorage.getItem('omok-review')); } catch {}
   const un = a => R.parse((a || []).join(' ')).moves;
   if (d?.v === 1) { tab = d.tab; ms = d.ms; Object.assign(P, { moves: un(d.p.m), me: d.p.me, level: d.p.level, on: d.p.on, resigned: d.p.resigned }); openReview(un(d.k)); } else openReview(R.parse(SAMPLE).moves);
-  booted = true; place(); render();
+  booted = true; if (tab === 'record') showGames(); if (tab === 'drill') nextDrill(); place(); render();
   if (P.on && !over() && P.moves.length % 2 + 1 !== P.me) aiMove();
   const shared = app?.takeShared(); if (shared) window.omokOpen(shared);
 }
@@ -456,7 +629,7 @@ if (app) {
   // called by the app: true when the back button was used up here
   window.omokBack = () => {
     const d = document.querySelector('dialog[open]');
-    if (d) d.close(); else if (tab === 'review' && T) { T.tok = -1; T = null; render(); } else if (tab === 'review') { tab = 'play'; render(); } else return false;
+    if (d) d.close(); else if (tab === 'review' && T) { T.tok = -1; T = null; render(); } else if (tab === 'review' && listed) $('trec').click(); else if (tab !== 'play') { tab = 'play'; render(); } else return false;
     return true;
   };
   // a game record shared from another app
